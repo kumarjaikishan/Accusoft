@@ -14,12 +14,12 @@ node_modules/
 !.env.example
 
 # Production & Build outputs
-dist/
-**/dist/
-client/dist/
-build/
-dist-ssr/
-out/
+# dist/
+# **/dist/
+# client/dist/
+# build/
+# dist-ssr/
+# out/
 
 # Logs
 logs/

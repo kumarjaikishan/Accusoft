@@ -1,0 +1,16 @@
+# Accusoft — Enterprise Expense & Financial Ledger System
+
+> Accusoft is a full-stack financial ledger, multi-ledger accounting, zero-knowledge credential vault, and smart analytics platform.
+
+## Key Resources
+- [Home & Platform Overview](https://oracle.battlefiesta.in/)
+- [About Accusoft](https://oracle.battlefiesta.in/about): Mission, architecture, and technology stack.
+- [Security & Zero-Knowledge Architecture](https://oracle.battlefiesta.in/about): Client-side AES-256-GCM encryption principles.
+- [Privacy Policy](https://oracle.battlefiesta.in/privacy): DPEP & GDPR compliance details.
+- [Terms of Service](https://oracle.battlefiesta.in/terms): Usage guidelines and terms.
+- [Contact Support](https://oracle.battlefiesta.in/contact): Get in touch with the Accusoft team.
+
+## Core Capabilities
+- Multi-Ledger Accounting: Track expenses, shopkeeper credits, and payment settlements.
+- Real-Time Analytics: Spending breakdowns, category allocation, and automated trends.
+- Zero-Knowledge Vault: Client-side encrypted credential storage with Web Crypto API.

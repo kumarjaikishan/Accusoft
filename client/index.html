@@ -21,6 +21,9 @@
   <title>Accusoft - Expense Management Solutions</title>
   <link rel="canonical" href="https://accusoft.battlefiesta.in" />
 
+  <!-- Preload high-priority logo for instant paint -->
+  <link rel="preload" as="image" href="/logo.webp" type="image/webp" fetchpriority="high" />
+
   <script>
     (function() {
       try {
@@ -50,13 +53,6 @@
       window.location.reload();
     });
   </script>
-
-  <!-- Google Identity Services (GSI) Client Library -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-  <link rel="prefetch" as="image"
-    href="https://res.cloudinary.com/dusxlxlvm/image/upload/v1720767933/accusoft/assets/404_page_1_kjlifa.svg" />
-
 </head>
 
 <body class="light-theme">
@@ -64,7 +60,7 @@
   <div id="root">
     <div id="pre-mount-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;user-select:none;z-index:99999;">
       <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-        <img src="/logo.webp" alt="Accusoft" style="width:84px;height:84px;object-fit:contain;animation:accuPulse 2s ease-in-out infinite alternate;" />
+        <img src="/logo.webp" alt="Accusoft" width="84" height="84" style="width:84px;height:84px;object-fit:contain;animation:accuPulse 2s ease-in-out infinite alternate;" />
       </div>
       <div style="margin-top:24px;text-align:center;">
         <div style="font-size:24px;font-weight:900;letter-spacing:-0.03em;">

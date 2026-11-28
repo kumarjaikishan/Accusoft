@@ -63,42 +63,42 @@ const DEPLOY_PROJECTS = [
     icon: Building2,
     color: "emerald"
   },
-  {
-    key: "battlefiesta",
-    name: "BattleFiesta",
-    desc: "Gaming & Tournament Platform",
-    path: "/var/www/battlefiesta",
-    script: "battlefiesta.sh",
-    icon: Gamepad2,
-    color: "purple"
-  },
-  {
-    key: "office",
-    name: "Office Portal",
-    desc: "Internal Management & ERP",
-    path: "/var/www/office",
-    script: "office.sh",
-    icon: Briefcase,
-    color: "amber"
-  },
-  {
-    key: "riseown",
-    name: "Riseown",
-    desc: "Production Platform",
-    path: "/var/www/riseown",
-    script: "riseown.sh",
-    icon: Flame,
-    color: "rose"
-  },
-  {
-    key: "studynotes",
-    name: "StudyNotes",
-    desc: "Student Education & Notes Hub",
-    path: "/var/www/studynotes",
-    script: "studynotes.sh",
-    icon: GraduationCap,
-    color: "blue"
-  },
+  // {
+  //   key: "battlefiesta",
+  //   name: "BattleFiesta",
+  //   desc: "Gaming & Tournament Platform",
+  //   path: "/var/www/battlefiesta",
+  //   script: "battlefiesta.sh",
+  //   icon: Gamepad2,
+  //   color: "purple"
+  // },
+  // {
+  //   key: "office",
+  //   name: "Office Portal",
+  //   desc: "Internal Management & ERP",
+  //   path: "/var/www/office",
+  //   script: "office.sh",
+  //   icon: Briefcase,
+  //   color: "amber"
+  // },
+  // {
+  //   key: "riseown",
+  //   name: "Riseown",
+  //   desc: "Production Platform",
+  //   path: "/var/www/riseown",
+  //   script: "riseown.sh",
+  //   icon: Flame,
+  //   color: "rose"
+  // },
+  // {
+  //   key: "studynotes",
+  //   name: "StudyNotes",
+  //   desc: "Student Education & Notes Hub",
+  //   path: "/var/www/studynotes",
+  //   script: "studynotes.sh",
+  //   icon: GraduationCap,
+  //   color: "blue"
+  // },
   {
     key: "portfolio",
     name: "Portfolio",
@@ -254,8 +254,8 @@ const DeployModal = ({ isOpen, onClose }) => {
                     onClick={() => setTarget(proj.key)}
                     disabled={deploying}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between relative ${isSelected
-                        ? "bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 text-indigo-950 dark:text-indigo-200 shadow-sm ring-1 ring-indigo-500/40"
-                        : "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300"
+                      ? "bg-indigo-50 dark:bg-indigo-950/50 border-indigo-500 text-indigo-950 dark:text-indigo-200 shadow-sm ring-1 ring-indigo-500/40"
+                      : "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300"
                       }`}
                   >
                     <div className="flex items-center justify-between mb-1">

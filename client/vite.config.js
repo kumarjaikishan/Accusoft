@@ -3,22 +3,15 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import viteCompression from "vite-plugin-compression";
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    // 🗜️ Pre-compress build assets (Gzip)
     viteCompression({
       algorithm: "gzip",
       ext: ".gz",
       threshold: 1024,
     }),
-    // viteCompression({
-    //   algorithm: "brotliCompress",
-    //   ext: ".br",
-    //   threshold: 1024,
-    // }),
   ],
   optimizeDeps: {
     include: [
@@ -30,8 +23,6 @@ export default defineConfig({
       "redux-persist",
       "lucide-react",
       "sonner",
-      "chart.js",
-      "react-chartjs-2",
       "dayjs"
     ],
   },
@@ -44,29 +35,29 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes("node_modules")) {
+          const nid = id.replace(/\\/g, '/');
+          if (nid.includes('node_modules')) {
             if (
-              id.includes("react-router-dom") ||
-              id.includes("react-dom") ||
-              id.includes("/react/")
+              nid.includes('/react/') ||
+              nid.includes('/react-dom/') ||
+              nid.includes('/react-router-dom/') ||
+              nid.includes('/scheduler/') ||
+              nid.includes('/react-is/')
             ) {
-              return "vendor";
+              return 'vendor';
             }
             if (
-              id.includes("@reduxjs/toolkit") ||
-              id.includes("react-redux") ||
-              id.includes("redux-persist")
+              nid.includes('@reduxjs/toolkit') ||
+              nid.includes('react-redux') ||
+              nid.includes('redux-persist')
             ) {
-              return "redux";
-            }
-            if (id.includes("chart.js") || id.includes("react-chartjs-2")) {
-              return "charts";
+              return 'redux';
             }
             if (
-              id.includes("lucide-react") ||
-              id.includes("sonner")
+              nid.includes('lucide-react') ||
+              nid.includes('sonner')
             ) {
-              return "ui";
+              return 'ui';
             }
           }
         },

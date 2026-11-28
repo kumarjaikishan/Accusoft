@@ -1,0 +1,20 @@
+# Accusoft Robots Exclusion File
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /login
+Allow: /llms.txt
+
+# Disallow authenticated private areas from public indexing
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /vault
+Disallow: /vault/*
+Disallow: /serverTest
+Disallow: /serverTest/*
+Disallow: /api/
+
+Sitemap: https://accusoft.battlefiesta.in/sitemap.xml

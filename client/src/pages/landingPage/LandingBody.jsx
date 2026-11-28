@@ -96,22 +96,22 @@ const Hero = ({ theme, subtextClass }) => {
                 <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 font-mono">accusoft.app/dashboard</span>
+              <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400 font-mono">accusoft.app/dashboard</span>
             </div>
 
             {/* Mock Stat Header */}
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 hover:border-indigo-500/40 transition-colors duration-200">
-                <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 truncate block">Total Spent (Month)</span>
+                <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 truncate block">Total Spent (Month)</span>
                 <div className="text-base sm:text-2xl font-black text-slate-800 dark:text-slate-100 mt-0.5 truncate">₹ 24,850</div>
-                <span className="text-[9px] sm:text-[10px] text-emerald-500 font-bold flex items-center gap-0.5 mt-0.5 truncate">
+                <span className="text-[9px] sm:text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-0.5 mt-0.5 truncate">
                   <TrendingUp className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> 12% below budget
                 </span>
               </div>
               <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-100 dark:border-slate-700/60 hover:border-indigo-500/40 transition-colors duration-200">
-                <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400 truncate block">Daily Average</span>
+                <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 truncate block">Daily Average</span>
                 <div className="text-base sm:text-2xl font-black text-slate-800 dark:text-slate-100 mt-0.5 truncate">₹ 828</div>
-                <span className="text-[9px] sm:text-[10px] text-indigo-500 font-bold mt-0.5 block truncate">Active Ledgers: 8</span>
+                <span className="text-[9px] sm:text-[10px] text-indigo-600 dark:text-indigo-400 font-bold mt-0.5 block truncate">Active Ledgers: 8</span>
               </div>
             </div>
 
@@ -135,7 +135,7 @@ const Hero = ({ theme, subtextClass }) => {
                       className="w-full rounded-t-md sm:rounded-t-lg bg-linear-to-t from-cyan-500 to-indigo-600 opacity-80 group-hover:opacity-100 group-hover:scale-y-105 origin-bottom transition-all duration-300 shadow-xs"
                       style={{ height: bar.h }}
                     />
-                    <span className="text-[9px] sm:text-[10px] font-semibold text-slate-400 group-hover:text-indigo-500 transition-colors">{bar.m}</span>
+                    <span className="text-[9px] sm:text-[10px] font-semibold text-slate-600 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{bar.m}</span>
                   </div>
                 ))}
               </div>
@@ -151,7 +151,7 @@ const Hero = ({ theme, subtextClass }) => {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Smart Auto-Ledger</p>
-              <p className="text-[10px] text-slate-400">All categories synced</p>
+              <p className="text-[10px] text-slate-600 dark:text-slate-400">All categories synced</p>
             </div>
           </div>
 
@@ -163,7 +163,7 @@ const Hero = ({ theme, subtextClass }) => {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Budget Health: 92%</p>
-              <p className="text-[10px] text-slate-400">Optimal savings zone</p>
+              <p className="text-[10px] text-slate-600 dark:text-slate-400">Optimal savings zone</p>
             </div>
           </div>
         </div>
@@ -241,7 +241,7 @@ const Reports = ({ theme, cardClass, subtextClass, reportTypes, activeTab, setAc
                 {activeTab === 'daily' && (
                   <div className="space-y-3 animate-fade-in">
                     <div>
-                      <span className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase">Today's Total Spend</span>
+                      <span className="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase">Today's Total Spend</span>
                       <h4 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white mt-0.5">₹ 1,480.00</h4>
                     </div>
                     <div className="space-y-2 pt-1">
@@ -260,7 +260,7 @@ const Reports = ({ theme, cardClass, subtextClass, reportTypes, activeTab, setAc
                 {activeTab === 'monthly' && (
                   <div className="space-y-3 animate-fade-in">
                     <div>
-                      <span className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase">Monthly Allocation & Target</span>
+                      <span className="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase">Monthly Allocation & Target</span>
                       <h4 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white mt-0.5">₹ 28,400.00</h4>
                     </div>
                     <div className="flex items-end gap-2 sm:gap-3 h-24 sm:h-32 pt-3 pb-1">
@@ -272,7 +272,7 @@ const Reports = ({ theme, cardClass, subtextClass, reportTypes, activeTab, setAc
                       ].map((bar, i) => (
                         <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                           <div className="w-full bg-indigo-600 rounded-t-md sm:rounded-t-lg transition-all animate-grow-up" style={{ height: bar.h, animationDelay: `${i * 100}ms` }} />
-                          <span className="text-[9px] sm:text-[10px] font-bold text-slate-400">{bar.l}</span>
+                          <span className="text-[9px] sm:text-[10px] font-bold text-slate-600 dark:text-slate-400">{bar.l}</span>
                         </div>
                       ))}
                     </div>
@@ -281,7 +281,7 @@ const Reports = ({ theme, cardClass, subtextClass, reportTypes, activeTab, setAc
 
                 {activeTab === 'ledger' && (
                   <div className="space-y-2 animate-fade-in">
-                    <span className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase">Searchable Ledger Registry</span>
+                    <span className="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase">Searchable Ledger Registry</span>
                     <div className="space-y-1 pt-1">
                       {[
                         { d: '28 Aug', item: 'Office Internet Fiber', val: '-₹ 1,199.00' },
@@ -289,7 +289,7 @@ const Reports = ({ theme, cardClass, subtextClass, reportTypes, activeTab, setAc
                         { d: '25 Aug', item: 'Hardware Cloud Hosting', val: '-₹ 2,450.00' },
                       ].map((row, i) => (
                         <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-100 dark:border-slate-800 text-xs">
-                          <span className="text-slate-400 font-mono text-[10px] sm:text-xs mr-2">{row.d}</span>
+                          <span className="text-slate-600 dark:text-slate-400 font-mono text-[10px] sm:text-xs mr-2">{row.d}</span>
                           <span className="font-bold text-slate-800 dark:text-slate-100 truncate flex-1">{row.item}</span>
                           <span className={`font-mono font-bold shrink-0 ${row.val.includes('+') ? 'text-emerald-500' : 'text-slate-700 dark:text-slate-300'}`}>
                             {row.val}

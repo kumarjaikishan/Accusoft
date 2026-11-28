@@ -1,0 +1,28 @@
+{
+  "name": "Accusoft",
+  "version": "1.0.0",
+  "description": "Enterprise Expense Management, Multi-Ledger Accounting, and Financial Analytics Platform",
+  "url": "https://oracle.battlefiesta.in",
+  "resources": [
+    {
+      "name": "Home",
+      "uri": "https://oracle.battlefiesta.in/",
+      "description": "Accusoft Landing Page and feature highlights"
+    },
+    {
+      "name": "About",
+      "uri": "https://oracle.battlefiesta.in/about",
+      "description": "About Accusoft, architectural details, and stack"
+    },
+    {
+      "name": "Privacy Policy",
+      "uri": "https://oracle.battlefiesta.in/privacy",
+      "description": "Data privacy and retention policies"
+    },
+    {
+      "name": "Terms of Service",
+      "uri": "https://oracle.battlefiesta.in/terms",
+      "description": "Platform terms and conditions"
+    }
+  ]
+}

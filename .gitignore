@@ -14,7 +14,12 @@ node_modules/
 !.env.example
 
 # Production & Build outputs
-
+dist/
+**/dist/
+client/dist/
+build/
+dist-ssr/
+out/
 
 # Logs
 logs/
@@ -56,4 +61,3 @@ Thumbs.db
 .eslintcache
 .stylelintcache
 *.tsbuildinfo
-

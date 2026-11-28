@@ -8,9 +8,9 @@ import AdminRoute from './utils/adminRoute';
 import { useUserApi } from './store/apicalls';
 import PrivacyBanner from './components/PrivacyBanner';
 
-// 🚀 CORE LAZY LOADED ROUTE CHUNKS (Optimized so only visited pages load)
-const LandingLayout = lazy(() => import('./pages/landingPage/Landing'));
-const LandingBody = lazy(() => import('./pages/landingPage/LandingBody'));
+// 🚀 CORE STATIC CHUNKS FOR INSTANT LCP ON FIRST VISIT
+import LandingLayout from './pages/landingPage/Landing';
+import LandingBody from './pages/landingPage/LandingBody';
 const InnerLayout = lazy(() => import('./utils/innerLayout'));
 
 // Authentication & Core User Pages
@@ -98,81 +98,77 @@ function App() {
     };
 
     handleSidebarLayout();
-
-    let timeoutId;
-    const onResize = () => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(handleSidebarLayout, 150);
-    };
-
-    window.addEventListener("resize", onResize);
-    return () => {
-      clearTimeout(timeoutId);
-      window.removeEventListener("resize", onResize);
-    };
+    window.addEventListener("resize", handleSidebarLayout);
+    return () => window.removeEventListener("resize", handleSidebarLayout);
   }, [dispatch]);
 
-  // Auto close sidebar on mobile/tablet
-  const sidebarclose = () => {
-    if (window.innerWidth < 1024) {
-      dispatch(setnarrow(true));
-    }
-  };
-
   return (
-    <Suspense fallback={<Preloader />}>
-      <Routes location={location} key={location.pathname}>
+    <>
+      <Suspense fallback={<Preloader />}>
+        <Routes>
+          {/* Public Landing Pages */}
+          <Route path="/" element={<LandingLayout />}>
+            <Route index element={<LandingBody />} />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="privacy" element={<Privacy />} />
+            <Route path="terms" element={<Terms />} />
+          </Route>
 
-        {/* 🔐 AUTHENTICATED USER ROUTES */}
-        <Route element={<InnerLayout sidebarclose={sidebarclose} />}>
+          {/* Authentication */}
+          <Route
+            path="/login"
+            element={log.islogin ? <Navigate to="/dashboard" replace /> : <Login />}
+          />
+          <Route path="/logout" element={<Logout />} />
+          <Route path="/passwordreset" element={<PasswordReset />} />
+
+          {/* User Protected Dashboard & Financial Features */}
           <Route element={<ProtectedRoutes />}>
-            <Route path="/dashboard" element={<Home />} />
-            <Route path="/expense" element={<Expense />} />
-            <Route path="/photo" element={<Photo />} />
-            <Route path="/voucher" element={<Officeexp />} />
-            <Route path="/data_analysis/ledgerDetail/:id" element={<VoucherDetail />} />
-            <Route path="/data_analysis" element={<Datanalysis />} />
-            <Route path="/report" element={<Report />} />
-
-            {/* 🧰 UTIL ROUTES */}
-            <Route path="/util/ledger" element={<AccountLedgers />} />
-            <Route path="/util/ledger/:id" element={<LedgerStatementDetail />} />
-            <Route path="/util/todo" element={<TodoPage />} />
-
-            {/* 🛡️ ADMIN ONLY ROUTES (Isolated lazy chunk) */}
-            <Route path="/admin" element={<AdminRoute />}>
-              <Route index element={<Admin_Dashboard />} />
-              <Route path="dashboard" element={<Admin_Dashboard />} />
-              <Route path="contacts" element={<AdminContacts />} />
-              <Route path="logs" element={<Logger />} />
-              <Route path="tip" element={<TipSender />} />
-              <Route path="filehandle" element={<Filehandle />} />
-              <Route path="slow" element={<SlowPage />} />
-              <Route path="slowworker" element={<SlowWorkerPage />} />
-              <Route path="vault" element={<Vault />} />
+            <Route element={<InnerLayout />}>
+              <Route path="/dashboard" element={<Home />} />
+              <Route path="/expense" element={<Expense />} />
+              <Route path="/analysis" element={<Datanalysis />} />
+              <Route path="/detail/:id" element={<VoucherDetail />} />
+              <Route path="/report" element={<Report />} />
+              <Route path="/photo" element={<Photo />} />
+              <Route path="/voucher" element={<Officeexp />} />
+              
+              {/* Account Ledgers (Khata / Utility) */}
+              <Route path="/util/ledger" element={<AccountLedgers />} />
+              <Route path="/util/ledger/:id" element={<LedgerStatementDetail />} />
+              
+              {/* Personal Todo Tasks */}
+              <Route path="/util/todo" element={<TodoPage />} />
             </Route>
           </Route>
-        </Route>
 
-        {/* 🌐 PUBLIC / MARKETING / COMPLIANCE ROUTES */}
-        <Route path="/setpassword/:token" element={<PasswordReset />} />
-        <Route path="/resetpassword/:token" element={<PasswordReset />} />
-        <Route path="/logout" element={<Logout />} />
-        <Route path="/login" element={log.islogin ? <Navigate to="/dashboard" replace /> : <Login />} />
-        <Route path="/test" element={<Test />} />
-        <Route path="*" element={<Errorpage />} />
+          {/* Admin Protected Operations */}
+          <Route element={<AdminRoute />}>
+            <Route element={<InnerLayout />}>
+              <Route path="/admin/dashboard" element={<Admin_Dashboard />} />
+              <Route path="/admin/contacts" element={<AdminContacts />} />
+              <Route path="/admin/logger" element={<Logger />} />
+              <Route path="/admin/tips" element={<TipSender />} />
+              <Route path="/admin/files" element={<Filehandle />} />
+              <Route path="/admin/vault" element={<Vault />} />
+            </Route>
+          </Route>
 
-        <Route element={<LandingLayout />}>
-          <Route path="/" element={<LandingBody />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/about" element={<About />} />
-        </Route>
-      </Routes>
+          {/* Diagnostics / Testing routes */}
+          <Route path="/slow" element={<SlowPage />} />
+          <Route path="/workerslow" element={<SlowWorkerPage />} />
+          <Route path="/test" element={<Test />} />
+
+          {/* 404 Catch-All Page */}
+          <Route path="*" element={<Errorpage />} />
+        </Routes>
+      </Suspense>
+
+      {/* Global GDPR / Privacy Consent Banner */}
       <PrivacyBanner />
-    </Suspense>
+    </>
   );
-};
+}
 
 export default App;

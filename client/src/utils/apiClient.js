@@ -1,16 +1,25 @@
 const rawBase = import.meta.env.VITE_API_ADDRESS || "http://localhost:5000/api/";
 const BASE_URL = typeof rawBase === "string" ? rawBase.trim() : "http://localhost:5000/api/";
 
-let isRefreshing = false;
-let failedQueue = [];
+let refreshPromise = null;
 
-const processQueue = (error) => {
-    failedQueue.forEach((p) => {
-        if (error) p.reject(error);
-        else p.resolve();
-    });
-
-    failedQueue = [];
+/**
+ * Decode JWT payload locally (no network cost) and check if expired
+ * or within a proportional buffer (up to `maxBufferSeconds`, or 20% of token lifetime).
+ */
+const isTokenExpired = (token, maxBufferSeconds = 15) => {
+    try {
+        const parts = String(token).split(".");
+        if (parts.length !== 3) return false;
+        const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(base64));
+        if (!payload?.exp) return false;
+        const lifetimeSec = payload.iat ? Math.max(0, payload.exp - payload.iat) : maxBufferSeconds;
+        const bufferSec = Math.min(maxBufferSeconds, Math.floor(lifetimeSec * 0.2));
+        return payload.exp * 1000 <= Date.now() + bufferSec * 1000;
+    } catch {
+        return false;
+    }
 };
 
 const createApiError = (message, options = {}) => {
@@ -78,6 +87,56 @@ const safeFetch = async (url, options) => {
     }
 };
 
+const refreshAccessToken = async () => {
+    if (refreshPromise) return refreshPromise;
+
+    refreshPromise = (async () => {
+        try {
+            const refreshRes = await safeFetch(joinUrl(BASE_URL, "refresh"), {
+                method: "POST",
+                credentials: "include",
+            });
+
+            if (!refreshRes.ok) {
+                let refreshData = {};
+
+                try {
+                    refreshData = await parseResponse(refreshRes);
+                } catch {
+                    refreshData = {};
+                }
+
+                throw createApiError(getResponseMessage(refreshData, "Session expired. Please log in again."), {
+                    status: refreshRes.status,
+                    payload: refreshData,
+                    code: "AUTH_EXPIRED",
+                });
+            }
+
+            const refreshData = await parseResponse(refreshRes);
+            const newToken = refreshData.accessToken;
+
+            if (!newToken) {
+                throw createApiError("Session refresh failed. Please log in again.", {
+                    status: refreshRes.status,
+                    payload: refreshData,
+                    code: "AUTH_EXPIRED",
+                });
+            }
+
+            localStorage.setItem("token", newToken);
+            return newToken;
+        } catch (err) {
+            localStorage.removeItem("token");
+            throw err;
+        } finally {
+            refreshPromise = null;
+        }
+    })();
+
+    return refreshPromise;
+};
+
 export const apiClient = async ({
     url,
     method = "GET",
@@ -90,74 +149,28 @@ export const apiClient = async ({
     const isAuthRequest = authEndpoints.includes(endpoint);
     const payload = body !== null ? body : data;
 
-    const makeRequest = () =>
+    // Proactively refresh before sending request if JWT is already expired (avoids 401 roundtrips)
+    if (token && !isAuthRequest && isTokenExpired(token)) {
+        token = await refreshAccessToken();
+    }
+
+    const makeRequest = (authToken) =>
         safeFetch(joinUrl(BASE_URL, endpoint), {
             method,
             credentials: "include",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: token ? `Bearer ${token}` : "",
+                Authorization: authToken ? `Bearer ${authToken}` : "",
             },
             body: payload ? JSON.stringify(payload) : null,
         });
 
-    let response = await makeRequest();
+    let response = await makeRequest(token);
 
-    // Access token expired. Skip refresh for login/signup style requests so
-    // invalid credentials keep the backend's real message.
+    // Fallback reactive refresh if server still rejects with 401 (e.g. clock skew or revoked token)
     if (response.status === 401 && token && !isAuthRequest) {
-        if (isRefreshing) {
-            return new Promise((resolve, reject) => {
-                failedQueue.push({ resolve, reject });
-            }).then(() => apiClient({ url, method, body: payload }));
-        }
-
-        isRefreshing = true;
-
-        try {
-            const refreshRes = await safeFetch(joinUrl(BASE_URL, "refresh"), {
-                method: "POST",
-                credentials: "include",
-            });
-
-            if (!refreshRes.ok) {
-                let refreshData = {};
-
-                try {
-                    refreshData = await parseResponse(refreshRes);
-                } catch (error) {
-                    refreshData = {};
-                }
-
-                throw createApiError(getResponseMessage(refreshData, "Session expired. Please log in again."), {
-                    status: refreshRes.status,
-                    payload: refreshData,
-                    code: "AUTH_EXPIRED",
-                });
-            }
-
-            const refreshData = await parseResponse(refreshRes);
-            token = refreshData.accessToken;
-
-            if (!token) {
-                throw createApiError("Session refresh failed. Please log in again.", {
-                    status: refreshRes.status,
-                    payload: refreshData,
-                    code: "AUTH_EXPIRED",
-                });
-            }
-
-            localStorage.setItem("token", token);
-            processQueue(null);
-
-            return apiClient({ url, method, body: payload });
-        } catch (err) {
-            processQueue(err);
-            localStorage.removeItem("token");
-            throw err;
-        } finally {
-            isRefreshing = false;
-        }
+        token = await refreshAccessToken();
+        response = await makeRequest(token);
     }
 
     let resData = {};

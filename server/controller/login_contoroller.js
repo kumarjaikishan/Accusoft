@@ -8,9 +8,9 @@ const jwt = require('jsonwebtoken');
 const removePhotoBySecureUrl = require('../utils/cloudinaryremove');
 const asyncHandler = require('../utils/asyncHandler');
 const { ApiError } = require('../utils/apierror');
-const { 
-  generateVerificationOtpEmailHtml, 
-  generateResetPasswordOtpEmailHtml 
+const {
+  generateVerificationOtpEmailHtml,
+  generateResetPasswordOtpEmailHtml
 } = require('../utils/emailTemplates');
 
 cloudinary.config({
@@ -41,8 +41,8 @@ const generateAccessToken = (user) => {
       _id: user._id.toString(),
     },
     process.env.jwt_token,
-    { expiresIn: "10m" }
-    // { expiresIn: "10s" }
+    // { expiresIn: "10m" }
+    { expiresIn: "10s" }
   );
 };
 
@@ -189,10 +189,10 @@ const resetPasswordWithOtp = async (req, res, next) => {
 
     await user.updateOne(
       { _id: foundUser._id },
-      { 
-        password: hash_password, 
-        temptoken: '', 
-        otp: { code: '', expiresAt: null, otpType: 'none' } 
+      {
+        password: hash_password,
+        temptoken: '',
+        otp: { code: '', expiresAt: null, otpType: 'none' }
       }
     );
 
@@ -230,9 +230,9 @@ const verifyEmailOtp = async (req, res, next) => {
 
     await user.updateOne(
       { _id: foundUser._id },
-      { 
-        isverified: true, 
-        otp: { code: '', expiresAt: null, otpType: 'none' } 
+      {
+        isverified: true,
+        otp: { code: '', expiresAt: null, otpType: 'none' }
       }
     );
 
@@ -530,10 +530,10 @@ const signup = asyncHandler(async (req, res, next) => {
   const otpCode = generateOtpCode();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-  const query = new user({ 
-    name: name.trim(), 
-    email: cleanEmail, 
-    phone, 
+  const query = new user({
+    name: name.trim(),
+    email: cleanEmail,
+    phone,
     password,
     isverified: false,
     otp: {
@@ -627,19 +627,19 @@ const verify = async (req, res) => {
   }
 };
 
-module.exports = { 
-  signup, 
-  passreset, 
-  resetPasswordWithOtp, 
-  verifyEmailOtp, 
-  resendOtp, 
+module.exports = {
+  signup,
+  passreset,
+  resetPasswordWithOtp,
+  verifyEmailOtp,
+  resendOtp,
   googleAuth,
-  refreshToken, 
-  logout, 
-  checkmail, 
-  photo, 
-  login, 
-  updateuserdetail, 
-  updateCookieConsent, 
-  verify 
+  refreshToken,
+  logout,
+  checkmail,
+  photo,
+  login,
+  updateuserdetail,
+  updateCookieConsent,
+  verify
 };

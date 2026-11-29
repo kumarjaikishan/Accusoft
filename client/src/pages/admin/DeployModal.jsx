@@ -54,15 +54,6 @@ const DEPLOY_PROJECTS = [
     icon: Globe,
     color: "cyan"
   },
-  {
-    key: "goodfeel_dev",
-    name: "GoodFeel Dev",
-    desc: "Goodfeel developemnt",
-    path: "/var/www/goodfeel_dev",
-    script: "goodfeel_dev.sh",
-    icon: Building2,
-    color: "emerald"
-  },
   // {
   //   key: "battlefiesta",
   //   name: "BattleFiesta",

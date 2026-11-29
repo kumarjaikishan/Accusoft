@@ -129,7 +129,9 @@ function App() {
               <Route path="/dashboard" element={<Home />} />
               <Route path="/expense" element={<Expense />} />
               <Route path="/analysis" element={<Datanalysis />} />
+              <Route path="/data_analysis" element={<Datanalysis />} />
               <Route path="/detail/:id" element={<VoucherDetail />} />
+              <Route path="/data_analysis/ledgerDetail/:id" element={<VoucherDetail />} />
               <Route path="/report" element={<Report />} />
               <Route path="/photo" element={<Photo />} />
               <Route path="/voucher" element={<Officeexp />} />

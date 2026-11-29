@@ -41,8 +41,8 @@ const generateAccessToken = (user) => {
       _id: user._id.toString(),
     },
     process.env.jwt_token,
-    // { expiresIn: "10m" }
-    { expiresIn: "10s" }
+    { expiresIn: "10m" }
+    // { expiresIn: "10s" }
   );
 };
 

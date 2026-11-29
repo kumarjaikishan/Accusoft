@@ -72,15 +72,15 @@ const DEPLOY_PROJECTS = [
   //   icon: Briefcase,
   //   color: "amber"
   // },
-  // {
-  //   key: "riseown",
-  //   name: "Riseown",
-  //   desc: "Production Platform",
-  //   path: "/var/www/riseown",
-  //   script: "riseown.sh",
-  //   icon: Flame,
-  //   color: "rose"
-  // },
+  {
+    key: "riseown",
+    name: "Riseown",
+    desc: "Production Platform",
+    path: "/var/www/riseown",
+    script: "riseown.sh",
+    icon: Flame,
+    color: "rose"
+  },
   // {
   //   key: "studynotes",
   //   name: "StudyNotes",

@@ -281,8 +281,9 @@ const Expense = () => {
         setDataForEdit,
         deleteExpense,
         paginationContext: { currentPage, rowsPerPage },
+        searchQuery: finalsearch,
       }),
-    [isMobile, setDataForEdit, deleteExpense, currentPage, rowsPerPage]
+    [isMobile, setDataForEdit, deleteExpense, currentPage, rowsPerPage, finalsearch]
   );
 
   const handleSelectedRowsChange = useCallback(({ selectedRows }) => {

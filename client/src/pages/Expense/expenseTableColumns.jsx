@@ -2,7 +2,30 @@ import React from 'react';
 import dayjs from 'dayjs';
 import { Pencil, Trash2 } from 'lucide-react';
 
-const getDesktopColumns = ({ setDataForEdit, deleteExpense, paginationContext }) => [
+const HighlightText = ({ text, query }) => {
+  const str = text == null ? '' : String(text);
+  const q = typeof query === 'string' ? query.trim() : '';
+  if (!q || !str) return str;
+
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${escaped})`, 'gi');
+  const parts = str.split(regex);
+
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <mark
+        key={idx}
+        className="bg-amber-200/65 dark:bg-amber-400/25 text-inherit"
+      >
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+};
+
+const getDesktopColumns = ({ setDataForEdit, deleteExpense, paginationContext, searchQuery }) => [
   {
     name: 'S.No',
     cell: (row, index) => (paginationContext.currentPage - 1) * paginationContext.rowsPerPage + index + 1,
@@ -13,7 +36,11 @@ const getDesktopColumns = ({ setDataForEdit, deleteExpense, paginationContext })
     selector: (row) => row.ledger?.ledger,
     sortable: true,
     width: '140px',
-    cell: (row) => <span className="capitalize text-content font-medium">{row.ledger?.ledger}</span>,
+    cell: (row) => (
+      <span className="capitalize text-content font-medium">
+        <HighlightText text={row.ledger?.ledger} query={searchQuery} />
+      </span>
+    ),
     footer: () => <span className="uppercase text-[11px] font-black tracking-wider text-slate-500 dark:text-slate-400">Total:</span>,
   },
   {
@@ -30,6 +57,7 @@ const getDesktopColumns = ({ setDataForEdit, deleteExpense, paginationContext })
   {
     name: 'Narration',
     selector: (row) => row.narration,
+    cell: (row) => <HighlightText text={row.narration} query={searchQuery} />,
     wrap: true,
   },
   {
@@ -62,14 +90,18 @@ const getDesktopColumns = ({ setDataForEdit, deleteExpense, paginationContext })
   },
 ];
 
-const getMobileColumns = ({ setDataForEdit, deleteExpense, paginationContext }) => [
+const getMobileColumns = ({ setDataForEdit, deleteExpense, paginationContext, searchQuery }) => [
 
   {
     name: 'Ledger',
     selector: (row) => row.ledger?.ledger,
     sortable: true,
     width: '95px',
-    cell: (row) => <span className="capitalize text-content font-medium text-xs">{row.ledger?.ledger}</span>,
+    cell: (row) => (
+      <span className="capitalize text-content font-medium text-xs">
+        <HighlightText text={row.ledger?.ledger} query={searchQuery} />
+      </span>
+    ),
     footer: () => <span className="uppercase text-[10px] font-black tracking-wider text-slate-500 dark:text-slate-400">Total:</span>,
   },
   {
@@ -86,7 +118,11 @@ const getMobileColumns = ({ setDataForEdit, deleteExpense, paginationContext }) 
   {
     name: 'Narration',
     selector: (row) => row.narration,
-    cell: (row) => <span className="text-[11px]">{row.narration}</span>,
+    cell: (row) => (
+      <span className="text-[11px]">
+        <HighlightText text={row.narration} query={searchQuery} />
+      </span>
+    ),
     width: '250px',
     wrap: true,
   },
@@ -121,5 +157,7 @@ const getMobileColumns = ({ setDataForEdit, deleteExpense, paginationContext }) 
   },
 ];
 
-export const getExpenseTableColumns = ({ isMobile, setDataForEdit, deleteExpense, paginationContext }) =>
-  isMobile ? getMobileColumns({ setDataForEdit, deleteExpense, paginationContext }) : getDesktopColumns({ setDataForEdit, deleteExpense, paginationContext });
+export const getExpenseTableColumns = ({ isMobile, setDataForEdit, deleteExpense, paginationContext, searchQuery }) =>
+  isMobile
+    ? getMobileColumns({ setDataForEdit, deleteExpense, paginationContext, searchQuery })
+    : getDesktopColumns({ setDataForEdit, deleteExpense, paginationContext, searchQuery });

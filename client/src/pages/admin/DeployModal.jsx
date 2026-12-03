@@ -18,7 +18,8 @@ import {
   Briefcase,
   GraduationCap,
   Globe,
-  Flame
+  Flame,
+  Gamepad
 } from "lucide-react";
 import { toast } from "../../utils/toast";
 import { useApi } from "../../utils/useApi";
@@ -97,6 +98,15 @@ const DEPLOY_PROJECTS = [
     path: "/var/www/portfolio",
     script: "portfolio.sh",
     icon: Globe,
+    color: "teal"
+  },
+  {
+    key: "robolox",
+    name: "Robolox",
+    desc: "Personal Developer Showcase",
+    path: "/var/www/robolox",
+    script: "robolox.sh",
+    icon: Gamepad,
     color: "teal"
   }
 ];

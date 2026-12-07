@@ -3,7 +3,7 @@ try {
 } catch (err) {
   // Loaded via Node.js native --env-file or system environment in production
 }
-require('./conn/conn')
+const connectDB = require('./conn/conn')
 // require('./utils/nodecron')
 // require('./test');
 const express = require('express');
@@ -42,6 +42,8 @@ app.use((req, res, next) => {
 
 app.use(errorHandler);
 
-app.listen(port, () => {
-  console.log(`server listening at ${port}`);
-})
+connectDB().then(() => {
+  app.listen(port, () => {
+    console.log(`server listening at ${port}`);
+  })
+});

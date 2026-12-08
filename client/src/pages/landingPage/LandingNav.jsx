@@ -1,4 +1,4 @@
-import { Moon, Sun, Leaf, ArrowRight } from "lucide-react";
+import { Moon, Sun, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 
@@ -20,6 +20,7 @@ export const LandingNav = ({ theme, toggleTheme, isScrolled }) => {
           <img 
             src="/logo.webp" 
             alt="Accusoft" 
+            data-brand-logo="true"
             className="w-9 h-9 sm:w-10 sm:h-10 object-contain logo-direct transition-transform group-hover:scale-105 shrink-0" 
           />
           <div className="flex flex-col">

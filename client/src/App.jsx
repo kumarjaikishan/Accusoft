@@ -48,7 +48,7 @@ const SlowPage = lazy(() => import('./pages/serverTest/slow'));
 const SlowWorkerPage = lazy(() => import('./pages/serverTest/workerSlow'));
 const Vault = lazy(() => import('./pages/admin/vault/Vault'));
 
-function App() {
+function App({ splashActive = false }) {
   const dispatch = useDispatch();
   const location = useLocation();
 
@@ -104,7 +104,7 @@ function App() {
 
   return (
     <>
-      <Suspense fallback={<Preloader />}>
+      <Suspense fallback={splashActive ? null : <Preloader />}>
         <Routes>
           {/* Public Landing Pages */}
           <Route path="/" element={<LandingLayout />}>

@@ -123,7 +123,7 @@ body {
   align-items: center;
   justify-content: center;
   background-color: var(--theme-page);
-  z-index: 99999;
+  z-index: 9990;
   overflow: hidden;
   transition: background-color 0.3s ease;
 }
@@ -157,6 +157,11 @@ body {
 @keyframes accuSonar {
   0% { transform: scale(0.85); opacity: 0.5; }
   100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes accuLedgerBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+  50% { transform: scaleY(1); opacity: 1; }
 }
 
 @keyframes fadeIn {
@@ -312,6 +317,11 @@ body {
 
 .animate-accu-aurora {
   animation: accuAuroraRotate 8s ease-in-out infinite;
+}
+
+.animate-accu-ledger-bar {
+  transform-origin: bottom;
+  animation: accuLedgerBar 1.2s ease-in-out infinite;
 }
 
 .modal {

@@ -80,6 +80,7 @@ const Login = () => {
                                 <img 
                                     src="/logo.webp" 
                                     alt="Accusoft" 
+                                    data-brand-logo="true"
                                     className="w-9 h-9 object-contain logo-direct group-hover:scale-105 transition-transform" 
                                 />
                                 <span className="text-xl font-black tracking-tight">
@@ -127,6 +128,7 @@ const Login = () => {
                             <img 
                                 src="/logo.webp" 
                                 alt="Accusoft" 
+                                data-brand-logo="true"
                                 className="w-7 h-7 object-contain logo-direct" 
                             />
                             <span className="text-lg font-black tracking-tight">

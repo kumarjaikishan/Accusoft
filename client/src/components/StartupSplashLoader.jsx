@@ -1,44 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Accusoft preloader – "the ledger balances".
+ * Accusoft preloader – engraved banknote rosette seal & flying emblem.
  *
- * Concept: a double-entry expense ledger writes itself, the debits and credits
- * count up to the same total, the page is stamped "Balanced", and the brand
- * emblem is then sealed inside an engraved banknote rosette before it glides
- * into the element marked data-brand-logo="true".
- *
- * Sequence (~3.5s + 0.7s flight):
- *  0.1s  Ledger sheet outline draws in gold hairline over a faint accounting grid
- *  0.5s  Heading rule, column heads and the Dr / Cr divider draw
- *  0.7s  Debit entries are written one by one, amounts counting up
- *  1.2s  Credit entries follow
- *  1.6s  Totals count up, double rules draw under both columns
- *  2.1s  "Balanced" is stamped; totals warm to gold
- *  2.2s  Ledger recedes; guilloche seal engraves itself, coin-milled edge appears
- *  2.35s Emblem materialises in the seal, wordmark unfolds
- *  3.5s  Emblem flies to the visible [data-brand-logo="true"] element
+ * Sequence (~1.7s + 0.7s flight):
+ *  0.15s Halo blooms; guilloche rosette seal engraves itself, coin-milled edge appears
+ *  0.3s  Emblem materialises in the seal, wordmark unfolds
+ *  1.7s  Emblem flies to the visible [data-brand-logo="true"] element
  */
 
-// 320 x 220 ledger drawing space
-const PAGE = 'M 16 10 L 304 10 Q 312 10 312 18 L 312 204 Q 312 212 304 212 L 16 212 Q 8 212 8 204 L 8 18 Q 8 10 16 10 Z';
-
-const DEBITS = [
-  { label: 'Rent', amount: 1200, y: 80, delay: 0.7 },
-  { label: 'Software', amount: 349, y: 100, delay: 0.85 },
-  { label: 'Travel', amount: 612.5, y: 120, delay: 1.0 },
-  { label: 'Supplies', amount: 88.5, y: 140, delay: 1.15 },
-];
-
-const CREDITS = [
-  { label: 'Bank account', amount: 1800, y: 80, delay: 1.2 },
-  { label: 'Company card', amount: 450, y: 100, delay: 1.35 },
-];
-
-const TOTAL = 2250;
-
 const FLIGHT_MS = 700;
-const EXIT_AT_MS = 3500;
+const EXIT_AT_MS = 1750;
 const WORD = 'Accusoft';
 
 const SPECKS = [
@@ -80,39 +52,6 @@ const MILLING = Array.from({ length: 84 }, (_, i) => {
     long,
   };
 });
-
-const fmt = (n) =>
-  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/* Counts an SVG <text> up from 0.00 without re-rendering the tree */
-const Amount = ({ to, delay = 0, duration = 750, x, y, anchor = 'end', className = '' }) => {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    let raf;
-    let start = 0;
-    const tick = (now) => {
-      if (!start) start = now;
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      if (ref.current) ref.current.textContent = fmt(to * eased);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    const t = setTimeout(() => {
-      raf = requestAnimationFrame(tick);
-    }, delay * 1000);
-    return () => {
-      clearTimeout(t);
-      cancelAnimationFrame(raf);
-    };
-  }, [to, delay, duration]);
-
-  return (
-    <text ref={ref} x={x} y={y} textAnchor={anchor} className={`ac-num ${className}`}>
-      0.00
-    </text>
-  );
-};
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -253,69 +192,18 @@ const StartupSplashLoader = ({ onComplete }) => {
         /* ---------- Drawn strokes (pathLength = 1) ---------- */
         @keyframes acStroke { to { stroke-dashoffset: 0; } }
         .ac-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; }
-        .ac-page-line  { animation: acStroke 1000ms var(--ease-io) 0.1s forwards; }
-        .ac-head-rule  { animation: acStroke 600ms var(--ease-io) 0.5s forwards; }
-        .ac-divider    { animation: acStroke 700ms var(--ease-io) 0.6s forwards; }
-        .ac-total-rule { animation: acStroke 450ms var(--ease-io) 1.55s forwards; }
-        .ac-dbl-a      { animation: acStroke 450ms var(--ease-io) 1.85s forwards; }
-        .ac-dbl-b      { animation: acStroke 450ms var(--ease-io) 1.97s forwards; }
-
-        @keyframes acPaperIn { 0% { opacity: 0; } 100% { opacity: 1; } }
-        .ac-paper { opacity: 0; animation: acPaperIn 0.9s var(--ease-out) 0.2s forwards; }
-
-        /* ---------- Ledger text ---------- */
-        .ac-ledger text {
-          font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
-          fill: var(--ivory);
-        }
-        .ac-title { font-size: 15px; font-style: italic; font-weight: 500; letter-spacing: 0.04em; }
-        .ac-colhead { font-size: 11px; font-style: italic; fill: rgba(214,179,106,0.85) !important; letter-spacing: 0.08em; }
-        .ac-label { font-size: 12.5px; font-weight: 500; fill: rgba(236,229,211,0.82) !important; }
-        .ac-num { font-size: 13px; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
-        .ac-totlabel { font-size: 12px; font-style: italic; fill: rgba(214,179,106,0.9) !important; }
-
-        @keyframes acFadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
-        .ac-fadein { opacity: 0; animation: acFadeIn 0.6s var(--ease-out) forwards; }
-
-        @keyframes acWrite {
-          0%   { opacity: 0; transform: translateX(-6px); clip-path: inset(0 100% 0 0); }
-          100% { opacity: 1; transform: translateX(0);    clip-path: inset(0 0 0 0); }
-        }
-        .ac-row { opacity: 0; animation: acWrite 0.55s var(--ease-out) forwards; }
-
-        @keyframes acWarm { 0% { fill: var(--ivory); } 100% { fill: var(--gold-hi); } }
-        .ac-total-num { animation: acWarm 0.6s ease 2.15s forwards; }
-
-        /* Balanced stamp */
-        @keyframes acStamp {
-          0%   { opacity: 0; transform: scale(1.5) rotate(-4deg); }
-          60%  { opacity: 1; transform: scale(0.96) rotate(-4deg); }
-          100% { opacity: 1; transform: scale(1) rotate(-4deg); }
-        }
-        .ac-stamp {
-          opacity: 0;
-          transform-box: fill-box; transform-origin: center;
-          animation: acStamp 0.5s var(--ease-out) 2.1s forwards;
-        }
-
-        /* Ledger recedes behind the seal */
-        @keyframes acPageDim {
-          0%   { opacity: 1; filter: blur(0); transform: scale(1); }
-          100% { opacity: 0.1; filter: blur(1.5px); transform: scale(0.94); }
-        }
-        .ac-page-wrap { animation: acPageDim 0.9s var(--ease-io) 2.25s forwards; }
 
         /* ---------- Halo ---------- */
         @keyframes acHalo { 0% { opacity: 0; transform: scale(0.6); } 100% { opacity: 1; transform: scale(1); } }
         .ac-halo {
           opacity: 0;
           background: radial-gradient(circle, rgba(214,179,106,0.2) 0%, rgba(0,112,243,0.09) 42%, transparent 68%);
-          animation: acHalo 1.1s var(--ease-out) 2.2s forwards;
+          animation: acHalo 1.0s var(--ease-out) 0.15s forwards;
         }
 
         /* ---------- Seal ---------- */
         .ac-rose { animation: acStroke 900ms var(--ease-io) forwards; }
-        .ac-ring { animation: acStroke 900ms var(--ease-io) 2.2s forwards; }
+        .ac-ring { animation: acStroke 900ms var(--ease-io) 0.15s forwards; }
         @keyframes acSpin { to { transform: rotate(360deg); } }
         .ac-spin { transform-origin: 100px 100px; animation: acSpin 60s linear infinite; }
         @keyframes acTick { 0% { opacity: 0; } 100% { opacity: 1; } }
@@ -326,18 +214,18 @@ const StartupSplashLoader = ({ onComplete }) => {
           0%   { opacity: 0; transform: scale(0.8); filter: blur(6px); }
           100% { opacity: 1; transform: scale(1);   filter: blur(0); }
         }
-        .ac-logo-in { opacity: 0; animation: acLogoIn 0.8s var(--ease-out) 2.35s forwards; }
+        .ac-logo-in { opacity: 0; animation: acLogoIn 0.8s var(--ease-out) 0.3s forwards; }
 
         /* ---------- Wordmark ---------- */
         @keyframes acLetter { 0% { opacity: 0; transform: translateY(105%); } 100% { opacity: 1; transform: translateY(0); } }
         .ac-letter { display: inline-block; opacity: 0; animation: acLetter 0.6s var(--ease-out) forwards; }
         @keyframes acTag { 0% { opacity: 0; letter-spacing: 0.12em; } 100% { opacity: 1; letter-spacing: 0.04em; } }
-        .ac-tag { opacity: 0; animation: acTag 0.9s var(--ease-out) 2.9s forwards; }
+        .ac-tag { opacity: 0; animation: acTag 0.9s var(--ease-out) 0.85s forwards; }
 
         @keyframes acHairline { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
         @keyframes acShine { 0% { transform: translateX(-120%); } 100% { transform: translateX(380%); } }
-        .ac-hairline { transform-origin: center; transform: scaleX(0); animation: acHairline 1s var(--ease-io) 2.5s forwards; }
-        .ac-shine { transform: translateX(-120%); animation: acShine 1s var(--ease-io) 2.9s forwards; }
+        .ac-hairline { transform-origin: center; transform: scaleX(0); animation: acHairline 1s var(--ease-io) 0.45s forwards; }
+        .ac-shine { transform: translateX(-120%); animation: acShine 1s var(--ease-io) 0.85s forwards; }
       `}</style>
 
       {/* Backdrop */}
@@ -385,98 +273,6 @@ const StartupSplashLoader = ({ onComplete }) => {
             <div className="ac-halo absolute inset-0 rounded-full" />
           </div>
 
-          {/* Ledger page */}
-          <div className={`absolute inset-0 transition-opacity duration-300 ${fade}`}>
-            <div className="ac-page-wrap absolute inset-0">
-              <svg
-                viewBox="0 0 320 220"
-                className="ac-ledger absolute inset-0 w-full h-full overflow-visible"
-                fill="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="acPaperGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgba(243,224,166,0.07)" />
-                    <stop offset="100%" stopColor="rgba(243,224,166,0.015)" />
-                  </linearGradient>
-                  <linearGradient id="acGoldStroke" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#f3e0a6" />
-                    <stop offset="55%" stopColor="#d6b36a" />
-                    <stop offset="100%" stopColor="#8f7440" />
-                  </linearGradient>
-                </defs>
-
-                <path d={PAGE} fill="url(#acPaperGrad)" className="ac-paper" />
-                <path
-                  d={PAGE}
-                  pathLength="1"
-                  stroke="url(#acGoldStroke)"
-                  strokeWidth="1.2"
-                  strokeLinejoin="round"
-                  className="ac-stroke ac-page-line"
-                />
-
-                {/* Title + column structure */}
-                <text x="160" y="31" textAnchor="middle" className="ac-title ac-fadein" style={{ animationDelay: '0.45s' }}>
-                  Expense ledger
-                </text>
-                <path d="M 24 40 L 296 40" pathLength="1" stroke="rgba(214,179,106,0.7)" strokeWidth="0.9" className="ac-stroke ac-head-rule" />
-                <text x="22" y="56" className="ac-colhead ac-fadein" style={{ animationDelay: '0.6s' }}>Debit</text>
-                <text x="172" y="56" className="ac-colhead ac-fadein" style={{ animationDelay: '0.65s' }}>Credit</text>
-                <path d="M 24 62 L 296 62" pathLength="1" stroke="rgba(214,179,106,0.35)" strokeWidth="0.7" className="ac-stroke ac-head-rule" />
-                <path d="M 160 40 L 160 188" pathLength="1" stroke="rgba(214,179,106,0.45)" strokeWidth="0.8" className="ac-stroke ac-divider" />
-
-                {/* Debit entries */}
-                {DEBITS.map((r) => (
-                  <g key={r.label} className="ac-row" style={{ animationDelay: `${r.delay}s` }}>
-                    <text x="22" y={r.y} className="ac-label">{r.label}</text>
-                    <Amount to={r.amount} delay={r.delay + 0.1} x={148} y={r.y} />
-                    <path d={`M 22 ${r.y + 6} L 148 ${r.y + 6}`} stroke="rgba(214,179,106,0.14)" strokeWidth="0.6" />
-                  </g>
-                ))}
-
-                {/* Credit entries */}
-                {CREDITS.map((r) => (
-                  <g key={r.label} className="ac-row" style={{ animationDelay: `${r.delay}s` }}>
-                    <text x="172" y={r.y} className="ac-label">{r.label}</text>
-                    <Amount to={r.amount} delay={r.delay + 0.1} x={298} y={r.y} />
-                    <path d={`M 172 ${r.y + 6} L 298 ${r.y + 6}`} stroke="rgba(214,179,106,0.14)" strokeWidth="0.6" />
-                  </g>
-                ))}
-
-                {/* Totals */}
-                <path d="M 22 152 L 148 152" pathLength="1" stroke="rgba(214,179,106,0.7)" strokeWidth="0.9" className="ac-stroke ac-total-rule" />
-                <path d="M 172 152 L 298 152" pathLength="1" stroke="rgba(214,179,106,0.7)" strokeWidth="0.9" className="ac-stroke ac-total-rule" />
-
-                <g className="ac-fadein" style={{ animationDelay: '1.55s' }}>
-                  <text x="22" y="170" className="ac-totlabel">Total</text>
-                  <text x="172" y="170" className="ac-totlabel">Total</text>
-                </g>
-                <g className="ac-fadein" style={{ animationDelay: '1.6s' }}>
-                  <Amount to={TOTAL} delay={1.6} duration={600} x={148} y={170} className="ac-total-num" />
-                  <Amount to={TOTAL} delay={1.6} duration={600} x={298} y={170} className="ac-total-num" />
-                </g>
-
-                {/* Double rules */}
-                {[22, 172].map((x) => (
-                  <g key={x}>
-                    <path d={`M ${x} 177 L ${x + 126} 177`} pathLength="1" stroke="url(#acGoldStroke)" strokeWidth="0.9" className="ac-stroke ac-dbl-a" />
-                    <path d={`M ${x} 181 L ${x + 126} 181`} pathLength="1" stroke="url(#acGoldStroke)" strokeWidth="0.9" className="ac-stroke ac-dbl-b" />
-                  </g>
-                ))}
-
-                {/* Balanced stamp */}
-                <g className="ac-stamp">
-                  <rect x="118" y="188" width="84" height="20" rx="3" stroke="rgba(243,224,166,0.85)" strokeWidth="1" />
-                  <path d="M 128 198 L 132 202 L 139 194" stroke="#f3e0a6" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                  <text x="172" y="202" textAnchor="middle" style={{ fill: '#f3e0a6', fontSize: 13, fontStyle: 'italic', fontWeight: 600 }}>
-                    Balanced
-                  </text>
-                </g>
-              </svg>
-            </div>
-          </div>
-
           {/* Engraved seal */}
           <div
             className={`absolute transition-opacity duration-300 ${fade}`}
@@ -501,14 +297,14 @@ const StartupSplashLoader = ({ onComplete }) => {
                     strokeWidth="0.55"
                     strokeOpacity="0.75"
                     className="ac-stroke ac-rose"
-                    style={{ animationDelay: `${2.2 + i * 0.035}s` }}
+                    style={{ animationDelay: `${0.15 + i * 0.035}s` }}
                   />
                 ))}
               </g>
 
               <circle cx="100" cy="100" r="44" pathLength="1" stroke="rgba(214,179,106,0.5)" strokeWidth="0.7" className="ac-stroke ac-ring" />
               <circle cx="100" cy="100" r="68" pathLength="1" stroke="url(#acSealGold)" strokeWidth="1.1" className="ac-stroke ac-ring" />
-              <circle cx="100" cy="100" r="80" pathLength="1" stroke="rgba(214,179,106,0.35)" strokeWidth="0.6" className="ac-stroke ac-ring" style={{ animationDelay: '2.3s' }} />
+              <circle cx="100" cy="100" r="80" pathLength="1" stroke="rgba(214,179,106,0.35)" strokeWidth="0.6" className="ac-stroke ac-ring" style={{ animationDelay: '0.25s' }} />
 
               {MILLING.map((t, i) => (
                 <line
@@ -521,7 +317,7 @@ const StartupSplashLoader = ({ onComplete }) => {
                   strokeWidth={t.long ? 0.9 : 0.6}
                   strokeLinecap="round"
                   className="ac-tick"
-                  style={{ animationDelay: `${2.5 + i * 0.006}s` }}
+                  style={{ animationDelay: `${0.45 + i * 0.006}s` }}
                 />
               ))}
             </svg>
@@ -574,7 +370,7 @@ const StartupSplashLoader = ({ onComplete }) => {
               }}
             >
               {WORD.split('').map((ch, i) => (
-                <span key={i} className="ac-letter" style={{ animationDelay: `${2.5 + i * 0.05}s` }}>
+                <span key={i} className="ac-letter" style={{ animationDelay: `${0.45 + i * 0.05}s` }}>
                   {ch}
                 </span>
               ))}

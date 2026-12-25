@@ -349,7 +349,7 @@ const homeSummary = asyncHandler(async (req, res, next) => {
 
     const [minDateResult, sumFacets, monthlyRows, recent] = await Promise.all([
         expense.aggregate([
-            { $match: { userid: uid } },
+            { $match: { userid: uid, date: { $type: 'date' } } },
             { $sort: { date: 1 } },
             { $limit: 1 },
             { $project: { _id: 0, minDate: '$date' } },

@@ -1,6 +1,7 @@
-import { Moon, Sun, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import NeuThemeToggle from "../../components/common/NeuThemeToggle";
 
 export const LandingNav = ({ theme, toggleTheme, isScrolled }) => {
   const mainColor = useSelector((state) => state.theme?.mainColor || "#334155");
@@ -65,13 +66,7 @@ export const LandingNav = ({ theme, toggleTheme, isScrolled }) => {
         {/* Actions (Theme & CTA) */}
         <div className="flex items-center gap-2 sm:gap-3.5 font-medium">
           {/* Theme Switcher */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle Theme"
-            className="p-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-amber-400 transition-colors cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-800"
-          >
-            {theme === "light" ? <Moon className="w-4 h-4 text-indigo-600" /> : <Sun className="w-4 h-4 text-amber-400" />}
-          </button>
+          <NeuThemeToggle isDark={theme === "dark"} onToggle={toggleTheme} />
 
           {/* Primary CTA / Dashboard Navigation */}
           <Link to={isLogin ? "/dashboard" : "/login"}>

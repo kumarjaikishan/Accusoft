@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Menu, Sun, Moon, Leaf, User, Palette, Check, ChevronDown } from 'lucide-react';
+import { Menu, Leaf, User, Palette, Check, ChevronDown } from 'lucide-react';
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { setnarrow } from "../../store/login";
 import { toggleTheme, setMainColor } from "../../store/themeSlice";
 import Breadcrumbs from "../Breadcrumb";
+import NeuThemeToggle from "../common/NeuThemeToggle";
 
 const Navbar = () => {
   const dispatch = useDispatch();
@@ -92,24 +93,8 @@ const Navbar = () => {
 
       {/* ---------- RIGHT: THEME TOGGLE & USER PROFILE ---------- */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        {/* 🌙 THEME TOGGLE BUTTON */}
-        <button
-          onClick={handleTheme}
-          aria-label="Toggle Color Theme"
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700/90 border border-slate-200/70 dark:border-slate-700/70 transition-all duration-200 cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200"
-        >
-          {mode === "dark" ? (
-            <>
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">Light</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-3.5 h-3.5 text-indigo-600" />
-              <span className="hidden sm:inline">Dark</span>
-            </>
-          )}
-        </button>
+        {/* THEME TOGGLE BUTTON */}
+        <NeuThemeToggle isDark={mode === "dark"} onToggle={handleTheme} />
 
         {/* 👤 USER PROFILE & THEME PALETTE DROPDOWN */}
         {log.islogin && (

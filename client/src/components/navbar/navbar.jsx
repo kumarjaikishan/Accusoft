@@ -65,10 +65,10 @@ const Navbar = () => {
           ? "lg:w-[calc(100%-var(--sidebarnarrow))] lg:left-(--sidebarnarrow)"
           : "lg:w-[calc(100%-var(--sidebarwide))] lg:left-(--sidebarwide)"
         }
-      bg-white/80 dark:bg-slate-900/80 backdrop-blur-md
+      bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm
       border-b border-slate-200/80 dark:border-slate-800
       flex items-center justify-between px-3 sm:px-5 lg:px-6
-      transition-all duration-300 z-50 shadow-xs`}
+      transition-[left,width,background-color,border-color] duration-300 z-50`}
     >
       {/* ---------- LEFT: MENU TOGGLE & BREADCRUMBS ---------- */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -96,12 +96,16 @@ const Navbar = () => {
         {/* THEME TOGGLE BUTTON */}
         <NeuThemeToggle isDark={mode === "dark"} onToggle={handleTheme} />
 
+        {log.islogin && (
+          <span aria-hidden="true" className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-slate-800" />
+        )}
+
         {/* 👤 USER PROFILE & THEME PALETTE DROPDOWN */}
         {log.islogin && (
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="flex items-center gap-2.5 p-1 rounded-2xl hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+              className="flex items-center gap-2.5 p-1 rounded-2xl transition-opacity duration-150 hover:opacity-85 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/60 focus-visible:ring-offset-1"
             >
               <div className="hidden md:flex flex-col text-right leading-tight min-w-0">
                 <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate max-w-32.5">
@@ -112,7 +116,7 @@ const Navbar = () => {
                 </span>
               </div>
 
-              <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden ring-2 ring-indigo-500/20 dark:ring-indigo-400/20 shrink-0 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+              <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden ring-1 ring-slate-200 dark:ring-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                 {useralldetail?.profilepic ? (
                   <img
                     src={useralldetail.profilepic}

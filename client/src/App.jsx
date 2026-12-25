@@ -55,14 +55,16 @@ function App({ splashActive = false }) {
   const isLogin = useSelector((state) => state.login.islogin);
   const mode = useSelector((state) => state.theme.mode);
   const mainColor = useSelector((state) => state.theme.mainColor);
+  const uiStyle = useSelector((state) => state.theme.uiStyle || "classic");
 
-  // Apply mode and mainColor globally
+  // Apply mode, uiStyle, and mainColor globally
   useEffect(() => {
     document.documentElement.classList.toggle("dark", mode === "dark");
+    document.documentElement.classList.toggle("ui-neumorphic", uiStyle === "neumorphism");
     if (mainColor) {
       document.documentElement.style.setProperty("--maincolor", mainColor);
     }
-  }, [mode, mainColor]);
+  }, [mode, mainColor, uiStyle]);
 
   const { userdatacall } = useUserApi();
 

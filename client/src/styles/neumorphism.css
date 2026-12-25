@@ -1,0 +1,371 @@
+/* ==========================================================================
+   Accusoft — Global Neumorphism Theme Layer (activated via .ui-neumorphic)
+   Classic mode (default) is 100% unaffected when .ui-neumorphic is absent.
+   Supports both Light and Dark modes with zero JS overhead.
+   ========================================================================== */
+
+.ui-neumorphic {
+  --neu-bg: #e8edf3;
+  --neu-surface: #e8edf3;
+  --neu-surface-alt: #e2e8f0;
+  --neu-border: rgba(255, 255, 255, 0.55);
+  --neu-divider: rgba(148, 163, 184, 0.25);
+  --neu-raised:
+    6px 6px 14px rgba(163, 177, 198, 0.5),
+    -6px -6px 14px rgba(255, 255, 255, 0.92);
+  --neu-raised-sm:
+    3px 3px 8px rgba(163, 177, 198, 0.44),
+    -3px -3px 8px rgba(255, 255, 255, 0.9);
+  --neu-raised-hover:
+    8px 8px 18px rgba(163, 177, 198, 0.56),
+    -7px -7px 16px rgba(255, 255, 255, 0.96);
+  --neu-inset:
+    inset 3px 3px 7px rgba(163, 177, 198, 0.48),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.92);
+  --neu-inset-sm:
+    inset 2px 2px 5px rgba(163, 177, 198, 0.44),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+
+  /* Align Tailwind CSS theme tokens to one unified base tone */
+  --theme-page: var(--neu-bg);
+  --theme-surface: var(--neu-surface);
+  --theme-border: var(--neu-divider);
+  --cardBackground: var(--neu-surface);
+}
+
+.dark.ui-neumorphic {
+  --neu-bg: #18202f;
+  --neu-surface: #18202f;
+  --neu-surface-alt: #131a27;
+  --neu-border: rgba(255, 255, 255, 0.05);
+  --neu-divider: rgba(255, 255, 255, 0.07);
+  --neu-raised:
+    6px 6px 14px rgba(5, 9, 17, 0.68),
+    -5px -5px 12px rgba(42, 56, 82, 0.32);
+  --neu-raised-sm:
+    3px 3px 8px rgba(5, 9, 17, 0.6),
+    -2px -2px 6px rgba(42, 56, 82, 0.28);
+  --neu-raised-hover:
+    8px 8px 18px rgba(5, 9, 17, 0.76),
+    -6px -6px 14px rgba(46, 62, 92, 0.36);
+  --neu-inset:
+    inset 3px 3px 7px rgba(5, 9, 17, 0.68),
+    inset -2px -2px 6px rgba(42, 56, 82, 0.28);
+  --neu-inset-sm:
+    inset 2px 2px 5px rgba(5, 9, 17, 0.62),
+    inset -2px -2px 5px rgba(42, 56, 82, 0.24);
+
+  --theme-page: var(--neu-bg);
+  --theme-surface: var(--neu-surface);
+  --theme-border: var(--neu-divider);
+  --cardBackground: var(--neu-surface);
+}
+
+/* ---------- Core App Shell (Page, Main, Navbar, Sidebar) ---------- */
+.ui-neumorphic body,
+.ui-neumorphic main,
+.ui-neumorphic main .min-h-screen {
+  background-color: var(--neu-bg) !important;
+}
+
+.ui-neumorphic nav {
+  background-color: var(--neu-bg) !important;
+  backdrop-filter: none !important;
+  border-bottom-color: transparent !important;
+  box-shadow: 0 4px 12px rgba(163, 177, 198, 0.28);
+}
+
+.dark.ui-neumorphic nav {
+  box-shadow: 0 4px 14px rgba(5, 9, 17, 0.55);
+}
+
+/* Fixed Sidebar container */
+.ui-neumorphic .App > div.fixed {
+  background-color: var(--neu-bg) !important;
+  border-right-color: transparent !important;
+  box-shadow: 5px 0 14px rgba(163, 177, 198, 0.28);
+}
+
+.dark.ui-neumorphic .App > div.fixed {
+  box-shadow: 5px 0 16px rgba(5, 9, 17, 0.55);
+}
+
+/* Sidebar nav links: active = embossed (raised) + left indicator pill, hover = debossed (inset) */
+.ui-neumorphic .App > div.fixed a[aria-current="page"] {
+  position: relative;
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-raised-sm) !important;
+  border-color: transparent !important;
+  border-left: none !important;
+}
+
+.ui-neumorphic .App > div.fixed a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3.5px;
+  border-radius: 9999px;
+  background: var(--maincolor, #334155);
+}
+
+.dark.ui-neumorphic .App > div.fixed a[aria-current="page"]::before {
+  background: #38bdf8;
+}
+
+/* Keep parent submenu header (Util/Admin/Benchmarks) clean on default/child-active state */
+.ui-neumorphic .App > div.fixed .flex-1 button:not(:hover) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Give open submenu area breathing room so active embossed shadows never clip */
+.ui-neumorphic .App > div.fixed .flex-1 .max-h-96,
+.ui-neumorphic .App > div.fixed .flex-1 .max-h-40 {
+  margin-left: -4px;
+  margin-right: -4px;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.ui-neumorphic .App > div.fixed .flex-1 a:not([aria-current="page"]):hover,
+.ui-neumorphic .App > div.fixed .flex-1 button:hover {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-inset-sm) !important;
+  border-color: transparent !important;
+}
+
+.ui-neumorphic .App > div.fixed .flex-1 a,
+.ui-neumorphic .App > div.fixed .flex-1 button {
+  transition: box-shadow 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.ui-neumorphic .App > div.fixed .flex-1 a:not([aria-current="page"]):active,
+.ui-neumorphic .App > div.fixed .flex-1 button:active {
+  box-shadow: var(--neu-inset) !important;
+}
+
+/* ---------- Elevated Cards & Panels (including opacity variants) ---------- */
+.ui-neumorphic main div.bg-white:not(.neu-checkbox),
+.ui-neumorphic main div.bg-white\/95:not(.neu-checkbox),
+.ui-neumorphic main div.bg-white\/90:not(.neu-checkbox),
+.ui-neumorphic main div.bg-white\/80:not(.neu-checkbox),
+.ui-neumorphic main section.bg-white,
+.ui-neumorphic main article.bg-white,
+.ui-neumorphic main div.bg-surface:not(.rounded-b-xl),
+.dark.ui-neumorphic main div.dark\:bg-slate-900:not(.neu-checkbox),
+.dark.ui-neumorphic main div.dark\:bg-slate-900\/95:not(.neu-checkbox),
+.dark.ui-neumorphic main div.dark\:bg-slate-900\/90:not(.neu-checkbox),
+.dark.ui-neumorphic main div.dark\:bg-slate-900\/85:not(.neu-checkbox),
+.dark.ui-neumorphic main div.dark\:bg-slate-900\/80:not(.neu-checkbox),
+.dark.ui-neumorphic main div.dark\:bg-slate-900\/70:not(.neu-checkbox),
+.dark.ui-neumorphic main section.dark\:bg-slate-900,
+.dark.ui-neumorphic main article.dark\:bg-slate-900 {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-raised);
+  border-color: var(--neu-border) !important;
+}
+
+/* Table cards directly beneath dark header banners: drop downward only (no white glow bleeding upward) */
+.ui-neumorphic main div.bg-surface.rounded-b-xl {
+  background-color: var(--neu-surface) !important;
+  border-color: var(--neu-divider) !important;
+  box-shadow: 0 8px 18px rgba(148, 163, 184, 0.28) !important;
+}
+
+.dark.ui-neumorphic main div.bg-surface.rounded-b-xl {
+  box-shadow: 0 8px 20px rgba(5, 9, 17, 0.55) !important;
+}
+
+/* Custom DataTable Checkboxes: crisp visible outline & recessed cavity (never white glowing blob) */
+.ui-neumorphic main .neu-checkbox:not(.neu-checkbox-checked) {
+  background-color: var(--neu-surface) !important;
+  border-color: #94a3b8 !important;
+  box-shadow: inset 1.5px 1.5px 3px rgba(148, 163, 184, 0.35), inset -1px -1px 2px rgba(255, 255, 255, 0.7) !important;
+}
+
+.dark.ui-neumorphic main .neu-checkbox:not(.neu-checkbox-checked) {
+  background-color: #0f172a !important;
+  border-color: #64748b !important;
+  box-shadow: inset 1.5px 1.5px 3px rgba(0, 0, 0, 0.55) !important;
+}
+
+.ui-neumorphic main label:hover .neu-checkbox:not(.neu-checkbox-checked) {
+  border-color: #0d9488 !important;
+}
+
+.ui-neumorphic main .neu-checkbox-checked {
+  box-shadow: 0 1px 3px rgba(13, 148, 136, 0.35) !important;
+}
+
+/* Inputs inside dark header bars (.shake-box): avoid white halo on dark navy background */
+.ui-neumorphic main .shake-box input:not([type="checkbox"]):not([type="radio"]):not([type="color"]) {
+  box-shadow: inset 2px 2px 4px rgba(15, 23, 42, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Circular gauge centers & inner badges stay flush/inset inside cards */
+.ui-neumorphic main div.neu-gauge-center,
+.dark.ui-neumorphic main div.neu-gauge-center {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-inset-sm) !important;
+  border: none !important;
+}
+
+/* Progress bar tracks stay recessed */
+.ui-neumorphic main div.h-1.rounded-full,
+.ui-neumorphic main div.h-1\.5.rounded-full,
+.ui-neumorphic main div.h-2.rounded-full {
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Keep nested white elements inside cards/tables flat so shadows never stack harshly */
+.ui-neumorphic main table,
+.ui-neumorphic main thead,
+.ui-neumorphic main tbody,
+.ui-neumorphic main tr,
+.ui-neumorphic main td,
+.ui-neumorphic main th {
+  box-shadow: none !important;
+}
+
+.ui-neumorphic main .border-t,
+.ui-neumorphic main .border-b {
+  border-color: var(--neu-divider);
+}
+
+/* Preserve soft card hover lift without harsh dark shadows */
+.ui-neumorphic main div.bg-white.hover\:shadow-lg:hover,
+.ui-neumorphic main div.bg-white\/95.hover\:shadow-md:hover,
+.dark.ui-neumorphic main div.dark\:bg-slate-900.hover\:shadow-lg:hover,
+.dark.ui-neumorphic main div.dark\:bg-slate-900\/85.hover\:shadow-md:hover {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-raised-hover);
+  border-color: var(--neu-border) !important;
+}
+
+/* ---------- Custom SelectInput Triggers & Menus ---------- */
+.ui-neumorphic .neu-select-trigger {
+  background-color: var(--neu-surface) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-raised-sm) !important;
+}
+
+.ui-neumorphic .neu-select-trigger:hover {
+  box-shadow: var(--neu-raised) !important;
+}
+
+.ui-neumorphic .neu-select-menu {
+  background-color: var(--neu-surface) !important;
+  border-color: var(--neu-border) !important;
+  box-shadow: var(--neu-raised-hover) !important;
+  backdrop-filter: none !important;
+}
+
+/* ---------- Dropdowns & Modals ---------- */
+.ui-neumorphic nav div.absolute.bg-white,
+.dark.ui-neumorphic nav div.absolute.dark\:bg-slate-900 {
+  background-color: var(--neu-surface) !important;
+  border-color: var(--neu-border) !important;
+  box-shadow: var(--neu-raised-hover) !important;
+}
+
+.ui-neumorphic .bg-surface {
+  background-color: var(--neu-surface) !important;
+}
+
+/* ---------- Inputs, Textareas & Selects (Recessed Cavity) ---------- */
+.ui-neumorphic main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+.ui-neumorphic main textarea,
+.ui-neumorphic main select {
+  background-color: var(--neu-surface) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-inset-sm) !important;
+}
+
+.ui-neumorphic main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):focus,
+.ui-neumorphic main textarea:focus,
+.ui-neumorphic main select:focus {
+  box-shadow:
+    var(--neu-inset),
+    0 0 0 2px rgba(100, 116, 139, 0.25) !important;
+}
+
+/* ---------- Segmented Controls & Pill Control Tracks ---------- */
+.ui-neumorphic main div.bg-slate-100.p-0\.5,
+.ui-neumorphic main div.bg-slate-100.p-1,
+.ui-neumorphic main div.bg-slate-100\/90.p-1,
+.ui-neumorphic main div.bg-slate-100\/90.p-0\.5,
+.ui-neumorphic .neu-segmented-track,
+.dark.ui-neumorphic main div.dark\:bg-slate-800\/90.p-0\.5,
+.dark.ui-neumorphic main div.dark\:bg-slate-800\/90.p-1 {
+  background-color: var(--neu-surface) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-inset-sm) !important;
+}
+
+.ui-neumorphic main div.bg-slate-100.p-0\.5 > button.bg-white,
+.ui-neumorphic main div.bg-slate-100.p-1 > button.bg-white,
+.ui-neumorphic .neu-segmented-active,
+.dark.ui-neumorphic main div.dark\:bg-slate-800\/90.p-0\.5 > button.dark\:bg-slate-900 {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-raised-sm) !important;
+}
+
+/* ---------- Colored Primary / Toggle Buttons (Budget On, etc.) ---------- */
+.ui-neumorphic main button.bg-indigo-600 {
+  border-color: transparent !important;
+  box-shadow:
+    3px 3px 8px rgba(79, 70, 229, 0.3),
+    -2px -2px 6px rgba(255, 255, 255, 0.75);
+}
+
+.dark.ui-neumorphic main button.bg-indigo-600 {
+  box-shadow:
+    3px 3px 8px rgba(5, 9, 17, 0.65),
+    -2px -2px 5px rgba(99, 102, 241, 0.25);
+}
+
+/* ---------- Secondary / Neutral Buttons ---------- */
+.ui-neumorphic main button.bg-slate-100:not(.neu-theme-track),
+.ui-neumorphic main button.border-slate-300,
+.dark.ui-neumorphic main button.dark\:bg-slate-800:not(.neu-theme-track),
+.dark.ui-neumorphic main button.dark\:border-slate-700 {
+  background-color: var(--neu-surface) !important;
+  border-color: transparent !important;
+  box-shadow: var(--neu-raised-sm);
+}
+
+.ui-neumorphic main button.bg-slate-100:not(.neu-theme-track):active,
+.ui-neumorphic main button.border-slate-300:active,
+.dark.ui-neumorphic main button.dark\:bg-slate-800:not(.neu-theme-track):active,
+.dark.ui-neumorphic main button.dark\:border-slate-700:active {
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* ---------- Theme Toggle blends seamlessly into neumorphic navbar ---------- */
+.ui-neumorphic .neu-theme-track {
+  background: var(--neu-bg);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.ui-neumorphic .neu-theme-thumb {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* ---------- Subtle Inset Footer Divider ---------- */
+.ui-neumorphic footer > div {
+  border-top-color: var(--neu-divider) !important;
+}
+
+/* Print safety: strip neumorphic shadows on printed reports */
+@media print {
+  .ui-neumorphic body,
+  .ui-neumorphic main,
+  .ui-neumorphic main div {
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+}

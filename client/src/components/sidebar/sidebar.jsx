@@ -100,9 +100,15 @@ const Sidebar = () => {
     // Submenu Group Header (Parent Button - Semantic & Plain Color)
     const getSubmenuHeaderClass = (isOpen, isChildActive) =>
         `flex items-center w-full ${log.narrow ? "justify-center px-0" : "justify-between px-3"} py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer ${isChildActive
-            ? "text-indigo-600 dark:text-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30"
+            ? ""
             : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/90 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white"
         }`;
+
+    const getSubmenuHeaderStyle = (isChildActive) =>
+        isChildActive ? {
+            color: mode === 'dark' ? '#e2e8f0' : mainColor,
+            backgroundColor: mode === 'dark' ? `${mainColor}20` : `${mainColor}12`,
+        } : {};
 
     // Submenu Item (Child Links - Semantic & Plain Color)
     const getSubmenuLinkClass = (isActive) =>
@@ -174,6 +180,7 @@ const Sidebar = () => {
                             type="button"
                             onClick={() => setUtilOpen(!utilOpen)}
                             className={getSubmenuHeaderClass(utilOpen, isUtilActive)}
+                            style={getSubmenuHeaderStyle(isUtilActive)}
                         >
                             <div className="flex items-center">
                                 <span className="min-w-5 flex justify-center">
@@ -192,7 +199,7 @@ const Sidebar = () => {
                         <div
                             className={`overflow-hidden transition-all duration-200 ${utilOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
                         >
-                            <div className="ml-4.5 pl-2.5 my-1 border-l-2 border-slate-200 dark:border-slate-800 space-y-1">
+                            <div className="ml-4.5 pl-2.5 pr-2 py-1.5 border-l-2 border-slate-200 dark:border-slate-800 space-y-1.5">
                                 <NavLink
                                     to="/util/ledger"
                                     className={({ isActive }) => getSubmenuLinkClass(isActive)}
@@ -224,6 +231,7 @@ const Sidebar = () => {
                             type="button"
                             onClick={() => setAdminOpen(!adminOpen)}
                             className={getSubmenuHeaderClass(adminOpen, isAdminActive)}
+                            style={getSubmenuHeaderStyle(isAdminActive)}
                         >
                             <div className="flex items-center">
                                 <span className="min-w-5 flex justify-center">
@@ -242,7 +250,7 @@ const Sidebar = () => {
                         <div
                             className={`overflow-hidden transition-all duration-200 ${adminOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
                         >
-                            <div className="ml-4.5 pl-2.5 my-1 border-l-2 border-slate-200 dark:border-slate-800 space-y-1">
+                            <div className="ml-4.5 pl-2.5 pr-2 py-1.5 border-l-2 border-slate-200 dark:border-slate-800 space-y-1.5">
                                 <NavLink
                                     to="/admin/dashboard"
                                     className={({ isActive }) => getSubmenuLinkClass(isActive)}
@@ -304,6 +312,7 @@ const Sidebar = () => {
                             type="button"
                             onClick={() => setServerOpen(!serverOpen)}
                             className={getSubmenuHeaderClass(serverOpen, isServerActive)}
+                            style={getSubmenuHeaderStyle(isServerActive)}
                         >
                             <div className="flex items-center">
                                 <span className="min-w-5 flex justify-center">
@@ -322,7 +331,7 @@ const Sidebar = () => {
                         <div
                             className={`overflow-hidden transition-all duration-200 ${serverOpen ? "max-h-40 opacity-100" : "max-h-0 opacity-0"}`}
                         >
-                            <div className="ml-4.5 pl-2.5 my-1 border-l-2 border-slate-200 dark:border-slate-800 space-y-1">
+                            <div className="ml-4.5 pl-2.5 pr-2 py-1.5 border-l-2 border-slate-200 dark:border-slate-800 space-y-1.5">
                                 <NavLink
                                     to="/admin/slow"
                                     className={({ isActive }) => getSubmenuLinkClass(isActive)}

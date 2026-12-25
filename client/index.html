@@ -36,6 +36,11 @@
         } else {
           document.documentElement.classList.remove('dark');
         }
+        if (localStorage.getItem('uiStyle') === 'neumorphism') {
+          document.documentElement.classList.add('ui-neumorphic');
+        } else {
+          document.documentElement.classList.remove('ui-neumorphic');
+        }
         var splashSeen = sessionStorage.getItem('accusoft_splash_seen') === '1';
         if (window.__ACCUSOFT_SPLASH__ !== false && !splashSeen) {
           document.documentElement.classList.add('splash-active');

@@ -138,7 +138,7 @@ export const SelectInput = forwardRef(({
           disabled={disabled}
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           className={`
-            w-full flex items-center justify-between gap-2 text-left font-medium
+            neu-select-trigger w-full flex items-center justify-between gap-2 text-left font-medium
             rounded-xl border transition-all duration-150 outline-none cursor-pointer select-none
             ${isSmall ? 'h-8 px-2.5 text-xs' : 'h-[42px] px-3.5 text-xs sm:text-sm'}
             bg-white dark:bg-slate-800/90 text-slate-800 dark:text-slate-100
@@ -165,7 +165,7 @@ export const SelectInput = forwardRef(({
         {isOpen && (
           <div
             className={`
-              absolute left-0 right-0 z-[100] min-w-full max-h-60 overflow-y-auto no-scrollbar
+              neu-select-menu absolute left-0 right-0 z-[100] min-w-full max-h-60 overflow-y-auto no-scrollbar
               bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-750
               rounded-xl shadow-2xl shadow-slate-900/20 dark:shadow-black/60 py-1
               backdrop-blur-md animate-in fade-in zoom-in-95 duration-100

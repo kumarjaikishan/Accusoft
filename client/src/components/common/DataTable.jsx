@@ -427,8 +427,8 @@ export const DataTable = ({
                             className="peer sr-only"
                           />
                           <div
-                            className={`w-4 h-4 rounded-[5px] border flex items-center justify-center transition-all duration-150 shadow-xs ${isSelected
-                              ? 'bg-teal-600 border-teal-600 text-white shadow-teal-500/20'
+                            className={`neu-checkbox w-4 h-4 rounded-[5px] border flex items-center justify-center transition-all duration-150 shadow-xs ${isSelected
+                              ? 'neu-checkbox-checked bg-teal-600 border-teal-600 text-white shadow-teal-500/20'
                               : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800/80 group-hover:border-teal-500'
                               }`}
                           >

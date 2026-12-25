@@ -31,6 +31,7 @@ const Home = () => {
   const [sums, setSums] = useState({});
   const [monthlyData, setMonthlyData] = useState([]);
   const [recent, setRecent] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [isMobileView, setIsMobileView] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth < 768 : false
@@ -57,6 +58,8 @@ const Home = () => {
         setRecent(res?.recent || []);
       } catch (error) {
         // Handled by useApi
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     })();
     return () => {
@@ -78,6 +81,16 @@ const Home = () => {
       ? n.toLocaleString("en-IN", { maximumFractionDigits: 2 })
       : n || 0;
 
+  // Match exact backend homeSummary ranges: Today = today; Last Week = yesterday-6d through yesterday
+  const todayDay = dayjs();
+  const weekEnd = todayDay.subtract(1, "day");
+  const weekStart = weekEnd.subtract(6, "day");
+  const todayDateLabel = todayDay.format("DD MMM, YYYY");
+  const weekRangeLabel =
+    weekStart.year() === weekEnd.year()
+      ? `${weekStart.format("DD MMM")} – ${weekEnd.format("DD MMM, YYYY")}`
+      : `${weekStart.format("DD MMM, YYYY")} – ${weekEnd.format("DD MMM, YYYY")}`;
+
   return (
     <div
       className="min-h-screen bg-transparent p-2.5 sm:p-4 lg:p-6"
@@ -88,7 +101,7 @@ const Home = () => {
           {
             amt: sums.todaysum,
             label: "Today",
-            subtitle: "Current day spend",
+            subtitle: todayDateLabel,
             icon: <IndianRupee className="w-4 h-4 sm:w-5 sm:h-5" />,
             iconBg: "from-indigo-500 to-purple-500",
             border: 'border-indigo-400'
@@ -96,7 +109,7 @@ const Home = () => {
           {
             amt: sums.weeksum,
             label: "Last Week",
-            subtitle: "Past 7 days spend",
+            subtitle: weekRangeLabel,
             icon: <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />,
             iconBg: "from-yellow-400 to-orange-500",
             border: 'border-yellow-400'
@@ -129,9 +142,13 @@ const Home = () => {
             <div className="flex justify-between items-center sm:items-start">
               <div className="min-w-0 pr-1">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-400 dark:text-slate-400 uppercase tracking-wider truncate">{item.label}</p>
-                <h2 className="text-base sm:text-2xl font-bold text-slate-700 dark:text-slate-200 mt-0.5 truncate tracking-tight">
-                  ₹ {fmt(item.amt)}
-                </h2>
+                {isLoading ? (
+                  <div className="h-5 sm:h-7 w-24 sm:w-28 mt-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                ) : (
+                  <h2 className="text-base sm:text-2xl font-bold text-slate-700 dark:text-slate-200 mt-0.5 truncate tracking-tight">
+                    ₹ {fmt(item.amt)}
+                  </h2>
+                )}
               </div>
 
               <div
@@ -143,12 +160,16 @@ const Home = () => {
 
             {/* Bottom Footer Section */}
             <div className="mt-1.5 sm:mt-3 pt-1 sm:pt-2 border-t border-slate-100 dark:border-slate-800/80">
-              {item.avg !== undefined ? (
+              {item.avg !== undefined || item.avgLabel ? (
                 <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
                   <span className="text-slate-400 dark:text-slate-500 font-medium truncate">{item.avgLabel}:</span>
-                  <span className="font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
-                    ₹ {fmt(item.avg)}
-                  </span>
+                  {isLoading ? (
+                    <span className="inline-block h-3 w-14 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
+                  ) : (
+                    <span className="font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
+                      ₹ {fmt(item.avg)}
+                    </span>
+                  )}
                 </div>
               ) : (
                 <div className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 truncate font-medium">
@@ -290,22 +311,39 @@ const Home = () => {
           </div>
 
           {/* Chart Responsive Canvas Container */}
-          <Suspense
-            fallback={
-              <div className="h-52.5 sm:h-67.5 lg:h-75 w-full flex items-center justify-center bg-slate-50/50 dark:bg-slate-800/30 rounded-xl animate-pulse">
-                <span className="text-xs font-semibold text-slate-400">Loading chart...</span>
-              </div>
-            }
-          >
-            <ExpenseTrendChart
-              filteredMonths={monthlyData.slice(-monthsToShow)}
-              chartType={chartType}
-              mode={mode}
-              isMobileView={isMobileView}
-              amountFormat={amountFormat}
-              amountPosition={amountPosition}
-            />
-          </Suspense>
+          {isLoading ? (
+            <div
+              aria-label="Loading chart"
+              className="h-52.5 sm:h-67.5 lg:h-75 w-full pt-8 pb-6 px-3 sm:px-6 flex items-end justify-between gap-2 sm:gap-3 animate-pulse"
+            >
+              {[38, 56, 48, 62, 44, 78, 52, 66, 40, 88, 58, 72].map((pct, idx) => (
+                <div key={idx} className="flex-1 flex flex-col items-center justify-end gap-2 h-full">
+                  <div
+                    className="w-full max-w-8 rounded-t-md bg-slate-200 dark:bg-slate-800"
+                    style={{ height: `${pct}%` }}
+                  />
+                  <div className="h-2.5 w-7 sm:w-9 rounded bg-slate-200/80 dark:bg-slate-800/80" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Suspense
+              fallback={
+                <div className="h-52.5 sm:h-67.5 lg:h-75 w-full flex items-center justify-center bg-slate-50/50 dark:bg-slate-800/30 rounded-xl animate-pulse">
+                  <span className="text-xs font-semibold text-slate-400">Loading chart...</span>
+                </div>
+              }
+            >
+              <ExpenseTrendChart
+                filteredMonths={monthlyData.slice(-monthsToShow)}
+                chartType={chartType}
+                mode={mode}
+                isMobileView={isMobileView}
+                amountFormat={amountFormat}
+                amountPosition={amountPosition}
+              />
+            </Suspense>
+          )}
         </div>
 
         {/* RECENT SPEND FEED */}
@@ -319,7 +357,22 @@ const Home = () => {
             </h3>
           </div>
 
-          {recent.length > 0 ? (
+          {isLoading ? (
+            <div className="space-y-2 animate-pulse" aria-label="Loading recent transactions">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex justify-between items-start gap-3 p-2 sm:p-2.5 rounded-xl"
+                >
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                    <div className="h-3 w-4/5 rounded bg-slate-200/70 dark:bg-slate-800/70" />
+                  </div>
+                  <div className="h-4 w-14 rounded bg-slate-200 dark:bg-slate-800 shrink-0 mt-0.5" />
+                </div>
+              ))}
+            </div>
+          ) : recent.length > 0 ? (
             <div className="space-y-1.5">
               {recent.map((item, index) => (
                 <div

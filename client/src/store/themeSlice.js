@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
     mode: localStorage.getItem("theme") || "light",
     mainColor: localStorage.getItem("mainColor") || "#334155",
+    uiStyle: localStorage.getItem("uiStyle") || "classic",
 };
 
 const themeSlice = createSlice({
@@ -20,9 +21,13 @@ const themeSlice = createSlice({
         setMainColor: (state, action) => {
             state.mainColor = action.payload;
             localStorage.setItem("mainColor", state.mainColor);
+        },
+        setUiStyle: (state, action) => {
+            state.uiStyle = action.payload === "neumorphism" ? "neumorphism" : "classic";
+            localStorage.setItem("uiStyle", state.uiStyle);
         }
     }
 });
 
-export const { toggleTheme, setTheme, setMainColor } = themeSlice.actions;
+export const { toggleTheme, setTheme, setMainColor, setUiStyle } = themeSlice.actions;
 export default themeSlice.reducer;

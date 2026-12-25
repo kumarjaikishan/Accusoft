@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Menu, Leaf, User, Palette, Check, ChevronDown } from 'lucide-react';
+import { Menu, Leaf, User, Palette, Check, ChevronDown, Layers } from 'lucide-react';
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { setnarrow } from "../../store/login";
-import { toggleTheme, setMainColor } from "../../store/themeSlice";
+import { toggleTheme, setMainColor, setUiStyle } from "../../store/themeSlice";
 import Breadcrumbs from "../Breadcrumb";
 import NeuThemeToggle from "../common/NeuThemeToggle";
 
@@ -14,7 +14,7 @@ const Navbar = () => {
 
   const log = useSelector((state) => state.login);
   const useralldetail = useSelector((state) => state.userexplist);
-  const { mode, mainColor } = useSelector((state) => state.theme);
+  const { mode, mainColor, uiStyle = "classic" } = useSelector((state) => state.theme);
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -175,6 +175,37 @@ const Navbar = () => {
                   >
                     <User size={13} /> Edit Profile Photo
                   </NavLink>
+                </div>
+
+                {/* Appearance / UI Look Switcher */}
+                <div className="px-3.5 pt-3 pb-2.5 border-b border-slate-100 dark:border-slate-800 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                    <Layers size={14} style={{ color: mainColor }} />
+                    <span>Look</span>
+                  </div>
+                  <div className="neu-segmented-track grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+                    {[
+                      { id: "classic", label: "Classic" },
+                      { id: "neumorphism", label: "Neumorphism" },
+                    ].map((opt) => {
+                      const active = uiStyle === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => dispatch(setUiStyle(opt.id))}
+                          aria-pressed={active}
+                          className={`py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-150 cursor-pointer ${
+                            active
+                              ? "neu-segmented-active bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xs"
+                              : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Brand Color Swatches */}

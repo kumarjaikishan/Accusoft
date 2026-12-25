@@ -287,7 +287,7 @@ const Datanalysis = () => {
                         } 0deg)`,
                       }}
                     />
-                    <div className="absolute inset-1 rounded-full flex items-center justify-center bg-white dark:bg-slate-900 shadow-inner">
+                    <div className="neu-gauge-center absolute inset-1 rounded-full flex items-center justify-center bg-white dark:bg-slate-900 shadow-inner">
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                         {spendPercentage}%
                       </span>

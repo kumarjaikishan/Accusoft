@@ -5,7 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 // 🔍 Check if Vault is Initialized & Fetch Crypto Metadata
 const getVaultMeta = asyncHandler(async (req, res) => {
     const userId = req.userid;
-    const meta = await VaultMeta.findOne({ userId });
+    const meta = await VaultMeta.findOne({ userId }).lean();
 
     if (!meta) {
         return res.status(200).json({
@@ -34,24 +34,18 @@ const initVault = asyncHandler(async (req, res) => {
         });
     }
 
-    let meta = await VaultMeta.findOne({ userId });
-
-    if (meta) {
-        // If already initialized, update
-        meta.salt = salt;
-        meta.checkCiphertext = checkCiphertext;
-        meta.checkIv = checkIv;
-        meta.hint = hint || '';
-        await meta.save();
-    } else {
-        meta = await VaultMeta.create({
-            userId,
-            salt,
-            checkCiphertext,
-            checkIv,
-            hint: hint || ''
-        });
-    }
+    const meta = await VaultMeta.findOneAndUpdate(
+        { userId },
+        {
+            $set: {
+                salt,
+                checkCiphertext,
+                checkIv,
+                hint: hint || ''
+            }
+        },
+        { upsert: true, returnDocument: 'after' }
+    );
 
     return res.status(201).json({
         message: "Vault initialized successfully.",
@@ -110,20 +104,25 @@ const updateVaultItem = asyncHandler(async (req, res) => {
         });
     }
 
-    const item = await Vault.findOne({ _id: id, userId });
+    const updateData = {
+        name: name.trim(),
+        encryptedData,
+        iv
+    };
+    if (Array.isArray(tags)) {
+        updateData.tags = tags;
+    }
+
+    const item = await Vault.findOneAndUpdate(
+        { _id: id, userId },
+        { $set: updateData },
+        { returnDocument: 'after' }
+    );
     if (!item) {
         return res.status(404).json({
             message: "Credential not found or unauthorized."
         });
     }
-
-    item.name = name.trim();
-    item.encryptedData = encryptedData;
-    item.iv = iv;
-    if (Array.isArray(tags)) {
-        item.tags = tags;
-    }
-    await item.save();
 
     return res.status(200).json({
         message: "Credential updated securely.",

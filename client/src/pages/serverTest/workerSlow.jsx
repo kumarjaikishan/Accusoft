@@ -17,6 +17,7 @@ import { toast } from '../../utils/toast';
 import { Link } from 'react-router-dom';
 import Button from '../../components/common/Button';
 import TextInput from '../../components/common/TextInput';
+import { useApi } from '../../utils/useApi';
 
 const PRESETS = [
   { label: '500 ms', value: 500 },
@@ -27,6 +28,7 @@ const PRESETS = [
 ];
 
 const SlowWorkerPage = () => {
+  const { request } = useApi();
   const [delay, setDelay] = useState(1500);
   const [loading, setLoading] = useState(false);
   const [pinging, setPinging] = useState(false);
@@ -36,68 +38,58 @@ const SlowWorkerPage = () => {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    const token = localStorage.getItem('token');
     const startTime = performance.now();
-    
+
     try {
       setLoading(true);
-      const res = await fetch(`${import.meta.env.VITE_API_ADDRESS}slow`, {
+      const data = await request({
+        url: 'slow',
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ delay: Number(delay) }),
+        body: { delay: Number(delay) },
+        suppressToast: true,
       });
-      
+
       const endTime = performance.now();
       const elapsed = Math.round(endTime - startTime);
-      const data = await res.json();
 
-      if (res.ok) {
-        toast.success(data.message || `Worker finished task after ${delay}ms!`, { autoClose: 2000 });
-        const record = {
-          id: Date.now(),
-          type: 'Worker Thread Offload',
-          targetDelay: Number(delay),
-          elapsed,
-          status: 'Success (Non-blocking)',
-          timestamp: new Date().toLocaleTimeString(),
-        };
-        setLastResult(record);
-        setHistory((prev) => [record, ...prev.slice(0, 9)]);
-      } else {
-        toast.warn(data.message || 'Worker thread returned an error', { autoClose: 2500 });
-      }
+      toast.success(data?.message || `Worker finished task after ${delay}ms!`, { autoClose: 2000 });
+      const record = {
+        id: Date.now(),
+        type: 'Worker Thread Offload',
+        targetDelay: Number(delay),
+        elapsed,
+        status: 'Success (Non-blocking)',
+        timestamp: new Date().toLocaleTimeString(),
+      };
+      setLastResult(record);
+      setHistory((prev) => [record, ...prev.slice(0, 9)]);
     } catch (error) {
-      toast.warn(error.message || 'Connection error', { autoClose: 2500 });
+      toast.warn(error?.message || 'Connection error', { autoClose: 2500 });
     } finally {
       setLoading(false);
     }
   };
 
   const handlePing = async () => {
-    const token = localStorage.getItem('token');
     const startTime = performance.now();
     try {
       setPinging(true);
-      const res = await fetch(`${import.meta.env.VITE_API_ADDRESS}homesummary`, {
+      await request({
+        url: 'homesummary',
         method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+        suppressToast: true,
       });
       const endTime = performance.now();
       const elapsed = Math.round(endTime - startTime);
       setPingResult({
-        ok: res.ok,
+        ok: true,
         elapsed,
         timestamp: new Date().toLocaleTimeString(),
       });
     } catch (err) {
       setPingResult({
         ok: false,
-        error: err.message,
+        error: err?.message,
         timestamp: new Date().toLocaleTimeString(),
       });
     } finally {

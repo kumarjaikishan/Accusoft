@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Todo = require('../modals/todo_schema');
 const asyncHandler = require('../utils/asyncHandler');
 const { ApiError } = require('../utils/apierror');
@@ -29,15 +30,36 @@ const getTodos = asyncHandler(async (req, res) => {
         ];
     }
 
-    const todos = await Todo.find(filter).sort({ completed: 1, dueDate: 1, createdAt: -1 }).lean();
+    const [todos, statsResult] = await Promise.all([
+        Todo.find(filter).sort({ completed: 1, dueDate: 1, createdAt: -1 }).lean(),
+        Todo.aggregate([
+            { $match: { userid: new mongoose.Types.ObjectId(userId) } },
+            {
+                $group: {
+                    _id: null,
+                    total: { $sum: 1 },
+                    completed: { $sum: { $cond: ['$completed', 1, 0] } },
+                    pending: { $sum: { $cond: ['$completed', 0, 1] } },
+                    urgent: {
+                        $sum: {
+                            $cond: [
+                                { $and: [{ $eq: ['$completed', false] }, { $eq: ['$priority', 'URGENT'] }] },
+                                1,
+                                0
+                            ]
+                        }
+                    }
+                }
+            }
+        ])
+    ]);
 
-    // Aggregated stats
-    const allUserTodos = await Todo.find({ userid: userId }).lean();
+    const s = statsResult[0];
     const stats = {
-        total: allUserTodos.length,
-        completed: allUserTodos.filter(t => t.completed).length,
-        pending: allUserTodos.filter(t => !t.completed).length,
-        urgent: allUserTodos.filter(t => !t.completed && t.priority === 'URGENT').length
+        total: s?.total || 0,
+        completed: s?.completed || 0,
+        pending: s?.pending || 0,
+        urgent: s?.urgent || 0
     };
 
     res.status(200).json({
@@ -114,13 +136,14 @@ const toggleTodo = asyncHandler(async (req, res) => {
     const userId = req.userid;
     const { id } = req.params;
 
-    const todo = await Todo.findOne({ _id: id, userid: userId });
+    const todo = await Todo.findOneAndUpdate(
+        { _id: id, userid: userId },
+        [{ $set: { completed: { $not: '$completed' } } }],
+        { returnDocument: 'after' }
+    );
     if (!todo) {
         throw new ApiError(404, 'Task not found');
     }
-
-    todo.completed = !todo.completed;
-    await todo.save();
 
     res.status(200).json({
         success: true,

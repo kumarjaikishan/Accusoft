@@ -4,14 +4,12 @@ const ledgerEntrySchema = new mongoose.Schema({
     userid: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'user',
-        required: true,
-        index: true
+        required: true
     },
     ledgerId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'account_ledger',
-        required: true,
-        index: true
+        required: true
     },
     date: {
         type: Date,
@@ -42,8 +40,10 @@ const ledgerEntrySchema = new mongoose.Schema({
 
 // Compound indexes for fast querying and running balance computation
 ledgerEntrySchema.index({ userid: 1, ledgerId: 1, date: 1, createdAt: 1 });
-ledgerEntrySchema.index({ userid: 1, date: -1 });
-ledgerEntrySchema.index({ linkedExpenseId: 1 });
+ledgerEntrySchema.index(
+    { linkedExpenseId: 1 },
+    { partialFilterExpression: { linkedExpenseId: { $type: 'objectId' } } }
+);
 
 const LedgerEntry = mongoose.model('account_ledger_entry', ledgerEntrySchema);
 module.exports = LedgerEntry;

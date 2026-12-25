@@ -69,4 +69,6 @@ const itemSchema = new mongoose.Schema(
   }
 );
 
+itemSchema.index({ sectionId: 1, createdAt: 1 });
+
 module.exports = mongoose.model("Item", itemSchema);

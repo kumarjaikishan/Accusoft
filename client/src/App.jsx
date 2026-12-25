@@ -52,7 +52,7 @@ function App({ splashActive = false }) {
   const dispatch = useDispatch();
   const location = useLocation();
 
-  const log = useSelector((state) => state.login);
+  const isLogin = useSelector((state) => state.login.islogin);
   const mode = useSelector((state) => state.theme.mode);
   const mainColor = useSelector((state) => state.theme.mainColor);
 
@@ -118,7 +118,7 @@ function App({ splashActive = false }) {
           {/* Authentication */}
           <Route
             path="/login"
-            element={log.islogin ? <Navigate to="/dashboard" replace /> : <Login />}
+            element={isLogin ? <Navigate to="/dashboard" replace /> : <Login />}
           />
           <Route path="/logout" element={<Logout />} />
           <Route path="/passwordreset" element={<PasswordReset />} />
@@ -135,6 +135,7 @@ function App({ splashActive = false }) {
               <Route path="/report" element={<Report />} />
               <Route path="/photo" element={<Photo />} />
               <Route path="/voucher" element={<Officeexp />} />
+              <Route path="/voucher/:expId" element={<Officeexp />} />
               
               {/* Account Ledgers (Khata / Utility) */}
               <Route path="/util/ledger" element={<AccountLedgers />} />
@@ -154,13 +155,13 @@ function App({ splashActive = false }) {
               <Route path="/admin/tips" element={<TipSender />} />
               <Route path="/admin/files" element={<Filehandle />} />
               <Route path="/admin/vault" element={<Vault />} />
+              <Route path="/admin/slow" element={<SlowPage />} />
+              <Route path="/admin/slowworker" element={<SlowWorkerPage />} />
+              <Route path="/slow" element={<Navigate to="/admin/slow" replace />} />
+              <Route path="/workerslow" element={<Navigate to="/admin/slowworker" replace />} />
+              <Route path="/test" element={<Test />} />
             </Route>
           </Route>
-
-          {/* Diagnostics / Testing routes */}
-          <Route path="/slow" element={<SlowPage />} />
-          <Route path="/workerslow" element={<SlowWorkerPage />} />
-          <Route path="/test" element={<Test />} />
 
           {/* 404 Catch-All Page */}
           <Route path="*" element={<Errorpage />} />

@@ -27,7 +27,7 @@ const submitContact = async (req, res) => {
 // 2. Admin: Get all contact messages
 const getAllContacts = async (req, res) => {
   try {
-    const contacts = await Contact.find().sort({ createdAt: -1 });
+    const contacts = await Contact.find().sort({ createdAt: -1 }).lean();
     return res.status(200).json({ contacts });
   } catch (error) {
     return res.status(500).json({ message: "Failed to retrieve contact messages", error: error.message });

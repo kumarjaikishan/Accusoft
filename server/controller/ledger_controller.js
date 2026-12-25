@@ -45,8 +45,8 @@ const updateledger = asyncHandler(async (req, res, next) => {
         throw new ApiError(421, `${newledger} Already Exists`);
     }
 
-    const query = await ledmodel.findByIdAndUpdate(
-        { _id: ledger_id , userid:userId},
+    const query = await ledmodel.findOneAndUpdate(
+        { _id: ledger_id, userid: userId },
         { ledger: newledger, budget: newbudget },
         { returnDocument: 'after' } // return updated doc if needed
     );
@@ -62,41 +62,52 @@ const updateledger = asyncHandler(async (req, res, next) => {
 
 const mergeledger = asyncHandler(async (req, res, next) => {
     const { ledger_id, newledger } = req.body;
+    const userId = req.userid;
 
     if (!ledger_id || !newledger) {
         throw new ApiError(400, "All Fields are Required");
     }
 
-    const isExists = await ledmodel.findOne({ userid: req.userid, ledger: newledger });
-
-    //If want to merge ledgers
-    if (isExists) {
-        const query = await expense.updateMany({ ledger: ledger_id }, { ledger: isExists._id });
-        const query2 = await ledmodel.deleteOne({ _id: ledger_id });
-        return res.status(200).json({
-            message: "Ledger Merged"
-        })
+    const isExists = await ledmodel.findOne({ userid: userId, ledger: newledger }).lean();
+    if (!isExists) {
+        throw new ApiError(404, "Target ledger not found");
     }
-})
+
+    if (String(isExists._id) === String(ledger_id)) {
+        throw new ApiError(400, "Cannot merge a ledger into itself");
+    }
+
+    const source = await ledmodel.findOneAndDelete({ _id: ledger_id, userid: userId });
+    if (!source) {
+        throw new ApiError(404, "Source ledger not found");
+    }
+
+    await expense.updateMany(
+        { ledger: ledger_id, userid: userId },
+        { ledger: isExists._id }
+    );
+
+    return res.status(200).json({
+        message: "Ledger Merged"
+    });
+});
 
 const deleteledger = asyncHandler(async (req, res, next) => {
-    // console.log(req.body.ledgerid);
     const { ledgerid } = req.body;
     const userId = req.userid;
 
     if (!ledgerid) {
         throw new ApiError(400, "Ledger Id Required");
     }
-    const result = await ledmodel.findByIdAndDelete({ _id: ledgerid, userid:userId });
-    const deleteexp = await expense.deleteMany({ ledger: ledgerid ,userid:userId})
-    // console.log(result);
+    const result = await ledmodel.findOneAndDelete({ _id: ledgerid, userid: userId });
     if (!result) {
-        throw new ApiError(400, "Id not Valid");
+        throw new ApiError(404, "Id not Valid");
     }
+    await expense.deleteMany({ ledger: ledgerid, userid: userId });
     return res.status(200).json({
         message: "Ledger Deleted"
-    })
-})
+    });
+});
 
 
 

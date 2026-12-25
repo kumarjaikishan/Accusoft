@@ -15,8 +15,7 @@ const log = new mongo.Schema({
     email: {
         type: String,
         required: [true, "Email is required"],
-        unique: true,
-        index: true
+        unique: true
     },
     phone: {
         type: Number,
@@ -30,8 +29,7 @@ const log = new mongo.Schema({
     },
     googleId: {
         type: String,
-        default: "",
-        index: { sparse: true }
+        default: ""
     },
     authProvider: {
         type: String,
@@ -40,8 +38,7 @@ const log = new mongo.Schema({
     },
     temptoken: {
         type: String,
-        default: "",
-        index: { sparse: true }  // fast lookup for password-reset flows
+        default: ""
     },
     otp: {
         code: { type: String, default: "" },

@@ -75,8 +75,11 @@ const updateCategory = asyncHandler(async (req, res) => {
         throw new ApiError(400, "Category name is required");
     }
 
-    const category = await Category.findByIdAndUpdate(
-        id,
+    const userId = req?.user?.userId;
+    if (!userId) throw new ApiError(401, 'Not authenticated');
+
+    const category = await Category.findOneAndUpdate(
+        { _id: id, userId },
         { name: name.trim() },
         { returnDocument: 'after' }
     );
@@ -94,7 +97,10 @@ const updateCategory = asyncHandler(async (req, res) => {
 // DELETE CATEGORY
 const deleteCategory = asyncHandler(async (req, res) => {
     const { id } = req.params;
-    const category = await Category.findByIdAndDelete(id);
+    const userId = req?.user?.userId;
+    if (!userId) throw new ApiError(401, 'Not authenticated');
+
+    const category = await Category.findOneAndDelete({ _id: id, userId });
 
     if (!category) {
         throw new ApiError(404, "Category not found");
@@ -161,9 +167,11 @@ const getSectionsByUser = asyncHandler(async (req, res) => {
 /* UPDATE SECTION */
 const updateSection = asyncHandler(async (req, res) => {
     const { id } = req.params;
+    const userId = req?.user?.userId;
+    if (!userId) throw new ApiError(401, 'Not authenticated');
 
-    const updated = await Section.findByIdAndUpdate(
-        id,
+    const updated = await Section.findOneAndUpdate(
+        { _id: id, userId },
         req.body,
         { returnDocument: 'after' }
     );
@@ -181,8 +189,10 @@ const updateSection = asyncHandler(async (req, res) => {
 /* DELETE SECTION */
 const deleteSection = asyncHandler(async (req, res) => {
     const { id } = req.params;
+    const userId = req?.user?.userId;
+    if (!userId) throw new ApiError(401, 'Not authenticated');
 
-    const deleted = await Section.findByIdAndDelete(id);
+    const deleted = await Section.findOneAndDelete({ _id: id, userId });
     if (!deleted) {
         throw new ApiError(404, "Section not found");
     }
@@ -296,8 +306,11 @@ const updateItem = asyncHandler(async (req, res) => {
         updateData.solutions = [];
     }
 
-    const updatedItem = await Item.findByIdAndUpdate(
-        id,
+    const userId = req?.user?.userId;
+    if (!userId) throw new ApiError(401, 'Not authenticated');
+
+    const updatedItem = await Item.findOneAndUpdate(
+        { _id: id, userId },
         updateData,
         { returnDocument: 'after', runValidators: true }
     );
@@ -315,8 +328,10 @@ const updateItem = asyncHandler(async (req, res) => {
 /* DELETE ITEM */
 const deleteItem = asyncHandler(async (req, res) => {
     const { id } = req.params;
+    const userId = req?.user?.userId;
+    if (!userId) throw new ApiError(401, 'Not authenticated');
 
-    const deleted = await Item.findByIdAndDelete(id);
+    const deleted = await Item.findOneAndDelete({ _id: id, userId });
     if (!deleted) {
         throw new ApiError(404, "Item not found");
     }

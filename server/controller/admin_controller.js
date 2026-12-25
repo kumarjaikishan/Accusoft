@@ -2,6 +2,12 @@
 const user = require('../modals/login_schema')
 const expense = require('../modals/exp_schema')
 const ledger = require('../modals/ledger_schema')
+const AccountLedger = require('../modals/account_ledger_schema')
+const LedgerEntry = require('../modals/ledger_entry_schema')
+const Todo = require('../modals/todo_schema')
+const File = require('../modals/file_schema')
+const Vault = require('../modals/vault_schema')
+const VaultMeta = require('../modals/vault_meta_schema')
 const asyncHandler = require('../utils/asyncHandler')
 const { ApiError } = require('../utils/apierror')
 
@@ -11,7 +17,11 @@ const { ApiError } = require('../utils/apierror')
 // *--------------------------------------
 const allexpense = asyncHandler(async (req, res, next) => {
     // console.log(req.user);
-    const query = await expense.find().populate([{ path: 'userid', select: "name" }, { path: 'ledger', select: 'ledger' }]).sort({ date: -1, _id: -1 });
+    const query = await expense
+        .find()
+        .populate([{ path: 'userid', select: "name" }, { path: 'ledger', select: 'ledger' }])
+        .sort({ date: -1, _id: -1 })
+        .lean();
     return res.status(200).json({
         explist: query
     })
@@ -83,15 +93,21 @@ const removeuser = asyncHandler(async (req, res, next) => {
         throw new ApiError(422, "Id is Required");
     }
 
-    const [query] = await Promise.all([
-        user.findByIdAndDelete(id),
-        expense.deleteMany({ userid: id }),
-        ledger.deleteMany({ userid: id })
-    ]);
-
+    const query = await user.findByIdAndDelete(id);
     if (!query) {
         throw new ApiError(404, "User not found");
     }
+
+    await Promise.all([
+        expense.deleteMany({ userid: id }),
+        ledger.deleteMany({ userid: id }),
+        AccountLedger.deleteMany({ userid: id }),
+        LedgerEntry.deleteMany({ userid: id }),
+        Todo.deleteMany({ userid: id }),
+        File.deleteMany({ userid: id }),
+        Vault.deleteMany({ userId: id }),
+        VaultMeta.deleteMany({ userId: id })
+    ]);
 
     return res.status(200).json({
         message: "User Removed"
@@ -102,8 +118,10 @@ const removeuser = asyncHandler(async (req, res, next) => {
 // * Admin user delete & user Expense Delete Logic
 // *--------------------------------------
 const admindash = asyncHandler(async (req, res, next) => {
-    const usersCount = await user.countDocuments();
-    const expensesCount = await expense.countDocuments();
+    const [usersCount, expensesCount] = await Promise.all([
+        user.estimatedDocumentCount(),
+        expense.estimatedDocumentCount()
+    ]);
     return res.status(200).json({
         userlen: usersCount,
         explen: expensesCount

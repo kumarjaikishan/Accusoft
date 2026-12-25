@@ -26,27 +26,27 @@ const getAllLedgers = asyncHandler(async (req, res) => {
     const userId = req.userid;
     if (!userId) throw new ApiError(401, 'Unauthorized');
 
-    const ledgers = await AccountLedger.find({ userid: userId })
-        .populate('linkedExpenseLedger', 'ledger budget')
-        .sort({ name: 1 })
-        .lean();
-
-    // Aggregate summary per ledger
-    const ledgerSummaries = await LedgerEntry.aggregate([
-        { $match: { userid: toObjId(userId) } },
-        {
-            $group: {
-                _id: '$ledgerId',
-                totalCredit: {
-                    $sum: { $cond: [{ $eq: ['$type', 'CREDIT'] }, '$amount', 0] }
-                },
-                totalDebit: {
-                    $sum: { $cond: [{ $eq: ['$type', 'DEBIT'] }, '$amount', 0] }
-                },
-                transactionCount: { $sum: 1 },
-                lastEntryDate: { $max: '$date' }
+    const [ledgers, ledgerSummaries] = await Promise.all([
+        AccountLedger.find({ userid: userId })
+            .populate('linkedExpenseLedger', 'ledger budget')
+            .sort({ name: 1 })
+            .lean(),
+        LedgerEntry.aggregate([
+            { $match: { userid: toObjId(userId) } },
+            {
+                $group: {
+                    _id: '$ledgerId',
+                    totalCredit: {
+                        $sum: { $cond: [{ $eq: ['$type', 'CREDIT'] }, '$amount', 0] }
+                    },
+                    totalDebit: {
+                        $sum: { $cond: [{ $eq: ['$type', 'DEBIT'] }, '$amount', 0] }
+                    },
+                    transactionCount: { $sum: 1 },
+                    lastEntryDate: { $max: '$date' }
+                }
             }
-        }
+        ])
     ]);
 
     const summaryMap = {};
@@ -109,28 +109,27 @@ const createAccountLedger = asyncHandler(async (req, res) => {
         throw new ApiError(400, `Ledger "${formattedName}" already exists`);
     }
 
-    let validLinkedLedger = null;
+    let validLinkedLedgerDoc = null;
     if (linkedExpenseLedger && mongoose.Types.ObjectId.isValid(linkedExpenseLedger)) {
-        const checkLedger = await ledmodel.findOne({ _id: linkedExpenseLedger, userid: userId });
-        if (checkLedger) {
-            validLinkedLedger = checkLedger._id;
-        }
+        validLinkedLedgerDoc = await ledmodel
+            .findOne({ _id: linkedExpenseLedger, userid: userId })
+            .select('_id ledger budget')
+            .lean();
     }
 
     const newLedger = await AccountLedger.create({
         userid: userId,
         name: formattedName,
-        linkedExpenseLedger: validLinkedLedger
+        linkedExpenseLedger: validLinkedLedgerDoc ? validLinkedLedgerDoc._id : null
     });
-
-    const populated = await AccountLedger.findById(newLedger._id)
-        .populate('linkedExpenseLedger', 'ledger budget')
-        .lean();
 
     res.status(201).json({
         success: true,
         message: 'Ledger created successfully',
-        ledger: populated || newLedger
+        ledger: {
+            ...newLedger.toObject(),
+            linkedExpenseLedger: validLinkedLedgerDoc
+        }
     });
 });
 
@@ -157,22 +156,22 @@ const updateAccountLedger = asyncHandler(async (req, res) => {
         throw new ApiError(400, `Ledger "${formattedName}" already exists`);
     }
 
-    let validLinkedLedger = null;
+    let validLinkedLedgerDoc = null;
     if (linkedExpenseLedger && mongoose.Types.ObjectId.isValid(linkedExpenseLedger)) {
-        const checkLedger = await ledmodel.findOne({ _id: linkedExpenseLedger, userid: userId });
-        if (checkLedger) {
-            validLinkedLedger = checkLedger._id;
-        }
+        validLinkedLedgerDoc = await ledmodel
+            .findOne({ _id: linkedExpenseLedger, userid: userId })
+            .select('_id ledger budget')
+            .lean();
     }
 
     const updated = await AccountLedger.findOneAndUpdate(
         { _id: id, userid: userId },
-        { 
+        {
             name: formattedName,
-            linkedExpenseLedger: validLinkedLedger
+            linkedExpenseLedger: validLinkedLedgerDoc ? validLinkedLedgerDoc._id : null
         },
         { returnDocument: 'after' }
-    ).populate('linkedExpenseLedger', 'ledger budget');
+    ).lean();
 
     if (!updated) {
         throw new ApiError(404, 'Ledger not found');
@@ -181,7 +180,10 @@ const updateAccountLedger = asyncHandler(async (req, res) => {
     res.status(200).json({
         success: true,
         message: 'Ledger updated successfully',
-        ledger: updated
+        ledger: {
+            ...updated,
+            linkedExpenseLedger: validLinkedLedgerDoc
+        }
     });
 });
 
@@ -208,11 +210,12 @@ const deleteAccountLedger = asyncHandler(async (req, res) => {
         .map(e => e.linkedExpenseId)
         .filter(Boolean);
 
-    if (linkedExpenseIds.length > 0) {
-        await expense.deleteMany({ _id: { $in: linkedExpenseIds }, userid: userId });
-    }
-
-    await LedgerEntry.deleteMany({ ledgerId: id, userid: userId });
+    await Promise.all([
+        linkedExpenseIds.length > 0
+            ? expense.deleteMany({ _id: { $in: linkedExpenseIds }, userid: userId })
+            : Promise.resolve(),
+        LedgerEntry.deleteMany({ ledgerId: id, userid: userId })
+    ]);
 
     res.status(200).json({
         success: true,
@@ -256,41 +259,98 @@ const getLedgerStatement = asyncHandler(async (req, res) => {
         }
     }
 
-    const allEntries = await LedgerEntry.find({ userid: userId, ledgerId: id }).sort({ date: 1, createdAt: 1 }).lean();
-
-    let runningBalance = 0;
     let totalCredit = 0;
     let totalDebit = 0;
+    let transactionCount = 0;
+    let calculatedEntries;
 
-    const calculatedEntries = allEntries.map((item) => {
-        const amt = Number(item.amount) || 0;
-        if (item.type === 'CREDIT') {
-            runningBalance += amt;
-            totalCredit += amt;
-        } else {
-            runningBalance -= amt;
-            totalDebit += amt;
+    if (filter.date) {
+        const baseMatch = { userid: toObjId(userId), ledgerId: toObjId(id) };
+        const statsFacet = {
+            summary: [
+                {
+                    $group: {
+                        _id: null,
+                        totalCredit: {
+                            $sum: { $cond: [{ $eq: ['$type', 'CREDIT'] }, '$amount', 0] }
+                        },
+                        totalDebit: {
+                            $sum: { $cond: [{ $ne: ['$type', 'CREDIT'] }, '$amount', 0] }
+                        },
+                        transactionCount: { $sum: 1 }
+                    }
+                }
+            ]
+        };
+
+        if (filter.date.$gte) {
+            statsFacet.opening = [
+                { $match: { date: { $lt: filter.date.$gte } } },
+                {
+                    $group: {
+                        _id: null,
+                        openingBalance: {
+                            $sum: {
+                                $cond: [
+                                    { $eq: ['$type', 'CREDIT'] },
+                                    '$amount',
+                                    { $multiply: ['$amount', -1] }
+                                ]
+                            }
+                        }
+                    }
+                }
+            ];
         }
 
-        return {
-            ...item,
-            runningBalance,
-            balanceFormatted: runningBalance
-        };
-    });
+        const [statsAgg, rangeEntries] = await Promise.all([
+            LedgerEntry.aggregate([
+                { $match: baseMatch },
+                { $facet: statsFacet }
+            ]),
+            LedgerEntry.find(filter).sort({ date: 1, createdAt: 1 }).lean()
+        ]);
 
-    let filteredEntries = calculatedEntries;
-    if (filter.date) {
-        const startT = filter.date.$gte ? new Date(filter.date.$gte).getTime() : 0;
-        const endT = filter.date.$lte ? new Date(filter.date.$lte).getTime() : Infinity;
-        filteredEntries = calculatedEntries.filter(e => {
-            const t = new Date(e.date).getTime();
-            return t >= startT && t <= endT;
+        const summaryRow = statsAgg[0]?.summary?.[0];
+        totalCredit = Number(summaryRow?.totalCredit) || 0;
+        totalDebit = Number(summaryRow?.totalDebit) || 0;
+        transactionCount = Number(summaryRow?.transactionCount) || 0;
+
+        let runningBalance = Number(statsAgg[0]?.opening?.[0]?.openingBalance) || 0;
+        calculatedEntries = rangeEntries.map((item) => {
+            const amt = Number(item.amount) || 0;
+            runningBalance += item.type === 'CREDIT' ? amt : -amt;
+            return {
+                ...item,
+                runningBalance,
+                balanceFormatted: runningBalance
+            };
         });
+    } else {
+        const allEntries = await LedgerEntry.find({ userid: userId, ledgerId: id }).sort({ date: 1, createdAt: 1 }).lean();
+        let runningBalance = 0;
+
+        calculatedEntries = allEntries.map((item) => {
+            const amt = Number(item.amount) || 0;
+            if (item.type === 'CREDIT') {
+                runningBalance += amt;
+                totalCredit += amt;
+            } else {
+                runningBalance -= amt;
+                totalDebit += amt;
+            }
+
+            return {
+                ...item,
+                runningBalance,
+                balanceFormatted: runningBalance
+            };
+        });
+        transactionCount = calculatedEntries.length;
     }
 
     // Show latest entries on top (newest date / entry first)
-    const latestFirstEntries = [...filteredEntries].reverse();
+    const latestFirstEntries = calculatedEntries.reverse();
 
     res.status(200).json({
         success: true,
@@ -300,7 +360,7 @@ const getLedgerStatement = asyncHandler(async (req, res) => {
             totalDebit,
             netBalance: totalCredit - totalDebit,
             balanceStatus: (totalCredit - totalDebit) >= 0 ? 'PAYABLE' : 'RECEIVABLE',
-            transactionCount: calculatedEntries.length
+            transactionCount
         },
         entries: latestFirstEntries
     });
@@ -333,36 +393,40 @@ const addLedgerEntry = asyncHandler(async (req, res) => {
     const cleanParticular = particular.trim();
 
     // Auto-create expense in main Expense tracker if DEBIT and linked
-    let linkedExpenseId = null;
-    let expenseSynced = false;
+    // Pre-generate ObjectIds so both writes execute in parallel (1 round trip instead of 3)
+    const shouldSyncExpense = normalizedType === 'DEBIT' && Boolean(ledger.linkedExpenseLedger);
+    const entryId = new mongoose.Types.ObjectId();
+    const linkedExpenseId = shouldSyncExpense ? new mongoose.Types.ObjectId() : null;
 
-    if (normalizedType === 'DEBIT' && ledger.linkedExpenseLedger) {
-        const createdExp = await expense.create({
+    const writes = [
+        LedgerEntry.create({
+            _id: entryId,
             userid: userId,
-            ledger: ledger.linkedExpenseLedger,
+            ledgerId,
             date: entryDate,
+            particular: cleanParticular,
+            type: normalizedType,
             amount: entryAmount,
-            narration: `${cleanParticular} (${ledger.name})`
-        });
-        linkedExpenseId = createdExp._id;
-        expenseSynced = true;
+            linkedExpenseId
+        })
+    ];
+
+    if (shouldSyncExpense) {
+        writes.push(
+            expense.create({
+                _id: linkedExpenseId,
+                userid: userId,
+                ledger: ledger.linkedExpenseLedger,
+                date: entryDate,
+                amount: entryAmount,
+                narration: `${cleanParticular} (${ledger.name})`,
+                accountLedgerEntryId: entryId
+            })
+        );
     }
 
-    const newEntry = await LedgerEntry.create({
-        userid: userId,
-        ledgerId,
-        date: entryDate,
-        particular: cleanParticular,
-        type: normalizedType,
-        amount: entryAmount,
-        linkedExpenseId
-    });
-
-    if (linkedExpenseId) {
-        await expense.findByIdAndUpdate(linkedExpenseId, {
-            accountLedgerEntryId: newEntry._id
-        });
-    }
+    const [newEntry] = await Promise.all(writes);
+    const expenseSynced = shouldSyncExpense;
 
     res.status(201).json({
         success: true,

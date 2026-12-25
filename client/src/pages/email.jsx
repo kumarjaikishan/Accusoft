@@ -8,7 +8,6 @@ const Email = () => {
         setinp(e.target.value)
     }
     const submit = () => {
-        console.log(inp);
     }
     return (
         <>

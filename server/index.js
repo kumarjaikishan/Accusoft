@@ -7,8 +7,9 @@ const connectDB = require('./conn/conn')
 // require('./utils/nodecron')
 // require('./test');
 const express = require('express');
+const mongoose = require('mongoose');
+const compression = require('compression');
 const app = express();
-const path = require('path');
 const port = process.env.PORT || 5000;
 const cors = require('cors');
 const helmet = require('helmet');
@@ -21,10 +22,15 @@ const allowedOrigins = [
   "http://localhost:5174",
 ];
 
+// Trust first reverse proxy (Nginx) so req.ip and rate limiters see real client IPs
+app.set('trust proxy', 1);
+
 // 🛡️ Zero-overhead security headers
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" }
 }));
+
+app.use(compression());
 
 app.use(cors({
   origin: allowedOrigins,  // frontend URL
@@ -42,8 +48,44 @@ app.use((req, res, next) => {
 
 app.use(errorHandler);
 
+let server;
+let isShuttingDown = false;
+
+const shutdown = (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`${signal} received: closing HTTP server and MongoDB connection...`);
+
+  const forceExit = setTimeout(() => {
+    console.error('Forced shutdown after timeout');
+    process.exit(1);
+  }, 10000);
+  forceExit.unref();
+
+  const closeDb = () =>
+    mongoose.connection.close()
+      .then(() => {
+        clearTimeout(forceExit);
+        process.exit(0);
+      })
+      .catch((err) => {
+        console.error('Error closing MongoDB connection:', err.message);
+        clearTimeout(forceExit);
+        process.exit(1);
+      });
+
+  if (server) {
+    server.close(closeDb);
+  } else {
+    closeDb();
+  }
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
 connectDB().then(() => {
-  app.listen(port, () => {
+  server = app.listen(port, () => {
     console.log(`server listening at ${port}`);
-  })
+  });
 });

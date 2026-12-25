@@ -27,4 +27,6 @@ const sectionSchema = new mongoose.Schema(
     }
 );
 
+sectionSchema.index({ category: 1, createdAt: 1 });
+
 module.exports = mongoose.model("Section", sectionSchema);

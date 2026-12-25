@@ -319,7 +319,7 @@ const googleAuth = asyncHandler(async (req, res) => {
   const googleId = payload.sub || "";
 
   // Check if user already exists
-  let existingUser = await user.findOne({ email });
+  let existingUser = await user.findOne({ email }).select('-refreshTokens -otp -temptoken');
 
   if (!existingUser) {
     // 1. Create new user record for first-time Google sign up
@@ -400,7 +400,7 @@ const login = async (req, res, next) => {
   }
 
   try {
-    const isUser = await user.findOne({ email });
+    const isUser = await user.findOne({ email }).select('-refreshTokens -otp -temptoken');
     if (!isUser) {
       return next({ status: 400, message: "User not found" });
     }
@@ -438,51 +438,48 @@ const refreshToken = async (req, res) => {
     const token = req.cookies.refreshToken;
     if (!token) return res.sendStatus(401);
 
-    // another method, first decode and then make indexed query
-    //  let decoded;
-    // try {
-    //   decoded = jwt.verify(token, process.env.refresh_token);
-    // } catch {
-    //   return res.sendStatus(403);
-    // }
-    // console.log(decoded)
+    let decoded;
+    try {
+      decoded = jwt.verify(token, process.env.refresh_token);
+    } catch {
+      return res.sendStatus(403);
+    }
 
-    const foundUser = await user.findOne({ refreshTokens: token });
-    if (!foundUser) return res.sendStatus(403);
+    const foundUser = await user
+      .findById(decoded.userId)
+      .select('_id isadmin name email userType refreshTokens')
+      .lean();
+    if (!foundUser || !Array.isArray(foundUser.refreshTokens) || !foundUser.refreshTokens.includes(token)) {
+      return res.sendStatus(403);
+    }
 
-    jwt.verify(token, process.env.refresh_token, async (err, decoded) => {
-      if (err || decoded.userId !== foundUser._id.toString()) {
-        return res.sendStatus(403);
-      }
+    // Remove old token (rotation)
+    await user.updateOne(
+      { _id: foundUser._id },
+      { $pull: { refreshTokens: token } }
+    );
 
-      // Remove old token (rotation)
-      await user.updateOne(
-        { _id: foundUser._id },
-        { $pull: { refreshTokens: token } }
-      );
+    const accessToken = generateAccessToken(foundUser);
 
-      const accessToken = generateAccessToken(foundUser);
+    const newRefreshToken = jwt.sign(
+      {
+        userId: foundUser._id,
+        _id: foundUser._id.toString(),
+      },
+      process.env.refresh_token,
+      { expiresIn: "15d" }
+    );
 
-      const newRefreshToken = jwt.sign(
-        {
-          userId: foundUser._id,
-          _id: foundUser._id.toString(),
-        },
-        process.env.refresh_token,
-        { expiresIn: "15d" }
-      );
+    // Bound to last 5 refresh tokens per user (prevent unbounded growth)
+    await user.updateOne(
+      { _id: foundUser._id },
+      { $push: { refreshTokens: { $each: [newRefreshToken], $slice: -5 } } }
+    );
 
-      // Bound to last 5 refresh tokens per user (prevent unbounded growth)
-      await user.updateOne(
-        { _id: foundUser._id },
-        { $push: { refreshTokens: { $each: [newRefreshToken], $slice: -5 } } }
-      );
-
-      return res
-        .cookie("refreshToken", newRefreshToken, options)
-        .status(200)
-        .json({ accessToken });
-    });
+    return res
+      .cookie("refreshToken", newRefreshToken, options)
+      .status(200)
+      .json({ accessToken });
   } catch (error) {
     console.log(error.message);
     return res.sendStatus(500);

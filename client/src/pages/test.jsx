@@ -144,7 +144,6 @@ const Test = () => {
   const userIdToNameMap = user.reduce((acc, user) => {
     // console.log("calling",user.name);
     acc[user._id] = user.name;
-    console.log(acc);
     return acc;
   }, {});
 

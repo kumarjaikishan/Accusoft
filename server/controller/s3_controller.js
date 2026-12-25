@@ -102,8 +102,6 @@ async function init() {
 
         // Example of deleting Object a signed URL for uploading
         // console.log("Delete:", await deleteObjectUrl('uploads/image-1727855902298.jpeg'));
-
-        console.log(" ")
     } catch (error) {
         console.error("Error:", error);
     }

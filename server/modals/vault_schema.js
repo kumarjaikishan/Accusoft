@@ -4,14 +4,12 @@ const vaultSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'user',
-        required: true,
-        index: true
+        required: true
     },
     name: {
         type: String,
         required: [true, 'Name / Service title is required'],
-        trim: true,
-        index: true
+        trim: true
     },
     encryptedData: {
         type: String,
@@ -28,6 +26,8 @@ const vaultSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
+
+vaultSchema.index({ userId: 1, updatedAt: -1 });
 
 const Vault = mongoose.model('Vault', vaultSchema);
 module.exports = Vault;

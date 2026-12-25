@@ -12,6 +12,7 @@ const authmiddlewre = require('../middleware/auth_middleware');
 const { authorizationMiddleware } = require('../middleware/admin_middleware');
 const upload = require('../middleware/multer_middleware');
 const emailauth = require('../middleware/email_auth');
+const { authLimiter, otpLimiter, contactLimiter } = require('../middleware/rate_limit');
 const { createCategory, getCategories, updateCategory, deleteCategory, createSection, getSectionsByCategory, getSectionsByUser, updateSection, deleteSection, createItem, getItemsBySection, getItemsByUser, updateItem, deleteItem } = require('../controller/notes_controller');
 
 
@@ -21,12 +22,12 @@ router.route('/jwtcheck').get(authmiddlewre, (req, res) => {
   });
 });
 
-router.route('/signup').post(login.signup);
-router.route('/login').post(emailauth, login.login);
-router.route('/auth/google').post(login.googleAuth);
-router.route('/verify-otp').post(login.verifyEmailOtp);
-router.route('/reset-password-otp').post(login.resetPasswordWithOtp);
-router.route('/resend-otp').post(login.resendOtp);
+router.route('/signup').post(authLimiter, login.signup);
+router.route('/login').post(authLimiter, emailauth, login.login);
+router.route('/auth/google').post(authLimiter, login.googleAuth);
+router.route('/verify-otp').post(otpLimiter, login.verifyEmailOtp);
+router.route('/reset-password-otp').post(otpLimiter, login.resetPasswordWithOtp);
+router.route('/resend-otp').post(otpLimiter, login.resendOtp);
 router.route('/verify').get(login.verify);
 router.route('/refresh').post(login.refreshToken);
 router.route('/logout').post(login.logout);
@@ -57,7 +58,7 @@ router.route('/mergeledger').post(authmiddlewre, authorizationMiddleware(['user'
 router.route('/deleteledger').post(authmiddlewre, authorizationMiddleware(['user', 'admin']), ledger.deleteledger);
 
 /* 📨 CONTACT INQUIRIES ROUTES */
-router.route('/contact').post(contact.submitContact); // Public submission
+router.route('/contact').post(contactLimiter, contact.submitContact); // Public submission
 router.route('/admin/contacts').get(authmiddlewre, authorizationMiddleware(['admin']), contact.getAllContacts); // Admin view all
 router.route('/admin/contacts/:id').put(authmiddlewre, authorizationMiddleware(['admin']), contact.updateContactStatus); // Admin update status
 router.route('/admin/contacts/:id').delete(authmiddlewre, authorizationMiddleware(['admin']), contact.deleteContact); // Admin delete
@@ -80,7 +81,7 @@ router.route('/admin/deploy/:project').all(authmiddlewre, authorizationMiddlewar
 router.route('/deploy/:project').all(authmiddlewre, authorizationMiddleware(['admin']), deploy.triggerDeploy);
 /* CATEGORY ROUTES */
 router.route("/category").post(authmiddlewre, authorizationMiddleware(["admin"]), createCategory);
-router.route("/category").get(getCategories);
+router.route("/category").get(authmiddlewre, getCategories);
 router.route("/category/:id").put(authmiddlewre, authorizationMiddleware(["admin"]), updateCategory).delete(authmiddlewre, authorizationMiddleware(["admin"]), deleteCategory);
 
 /* SECTION ROUTES */

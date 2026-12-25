@@ -1,62 +1,45 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Expprint from './office exp/expprint';
 import { useParams } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { toast } from '../utils/toast';
 import { setloader } from '../store/login';
+import { useApi } from '../utils/useApi';
 
 const Voucher = () => {
     const [exp, setexp] = useState([]);
     const { expId } = useParams();
     const dispatch = useDispatch();
-    const useralldetail = useSelector((state) => state.userexplist);
-    useEffect(() => {
-        expfetchen();
-    }, [])
+    const { request } = useApi();
 
-    const expfetchen = async () => {
+    const expfetchen = useCallback(async () => {
+        if (!expId) return;
         dispatch(setloader(true));
         try {
-            const token = localStorage.getItem("token");
-            const result = await fetch(`${import.meta.env.VITE_API_ADDRESS}expdetail`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    expId
-                })
-            })
-            const data = await result.json();
-            console.log(data);
-            if (result.ok) {
-                setexp(data.data)
-            } else {
-                toast.warn("error occurred", { autoClose: 1300 })
-            }
-            dispatch(setloader(false));
+            const data = await request({
+                url: 'expdetail',
+                method: 'POST',
+                body: { expId },
+                suppressToast: true,
+            });
+            setexp(data?.data || []);
         } catch (error) {
-            toast.warn("Sopmething went wrong", { autoClose: 1300 })
-            console.log(error);
+            toast.warn(error?.message || "Something went wrong", { autoClose: 1300 });
+            console.error(error);
+        } finally {
             dispatch(setloader(false));
         }
-    }
+    }, [expId, dispatch, request]);
 
-    const print = () => {
-        setTimeout(() => {
-            window.print()
-        }, 10);
+    useEffect(() => {
+        expfetchen();
+    }, [expfetchen]);
 
-    }
     return (
-        <>
-            <div className='w-full h-full flex flex-col items-center print:color-adjust-exact'>
-                <Expprint inp={exp}/>
-            </div>
-
-        </>
-    )
-}
+        <div className='w-full h-full flex flex-col items-center print:color-adjust-exact'>
+            <Expprint inp={exp} />
+        </div>
+    );
+};
 
 export default Voucher;

@@ -63,7 +63,9 @@ export const useApi = () => {
                 };
                 logger(logDetail);
             }
-            console.log(err);
+            if (import.meta.env.DEV) {
+                console.error(err);
+            }
 
             const currentPath = window.location.pathname;
             const isLogoutPage = currentPath === "/logout";

@@ -36,7 +36,8 @@
         } else {
           document.documentElement.classList.remove('dark');
         }
-        if (window.__ACCUSOFT_SPLASH__ !== false) {
+        var splashSeen = sessionStorage.getItem('accusoft_splash_seen') === '1';
+        if (window.__ACCUSOFT_SPLASH__ !== false && !splashSeen) {
           document.documentElement.classList.add('splash-active');
         }
       } catch (e) {}

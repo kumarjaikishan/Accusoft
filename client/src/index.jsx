@@ -12,9 +12,18 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { persistStore } from 'redux-persist';
 import { Toaster } from 'sonner';
 
+const hasSeenSplash = () => {
+  try {
+    return typeof window !== 'undefined' && window.sessionStorage.getItem('accusoft_splash_seen') === '1';
+  } catch {
+    return false;
+  }
+};
+
 const ENABLE_STARTUP_SPLASH =
   (typeof window === 'undefined' || window.__ACCUSOFT_SPLASH__ !== false) &&
-  import.meta.env.VITE_ENABLE_STARTUP_SPLASH !== 'false';
+  import.meta.env.VITE_ENABLE_STARTUP_SPLASH !== 'false' &&
+  !hasSeenSplash();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 let persistor = persistStore(store);
@@ -28,6 +37,11 @@ const RootShell = () => {
       {showSplash && (
         <StartupSplashLoader
           onComplete={() => {
+            try {
+              window.sessionStorage.setItem('accusoft_splash_seen', '1');
+            } catch {
+              // ignore storage errors in restricted contexts
+            }
             document.documentElement.classList.remove('splash-active');
             setShowSplash(false);
           }}

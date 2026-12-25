@@ -20,6 +20,7 @@ import { header } from '../store/login';
 import { profilepicupdtae, profiledetailupdtae } from '../store/api';
 import { toast } from '../utils/toast';
 import { useApi } from '../utils/useApi';
+import { getValidAccessToken, refreshAccessToken } from '../utils/apiClient';
 import Button from '../components/common/Button';
 import TextInput from '../components/common/TextInput';
 
@@ -106,7 +107,6 @@ const Photo = () => {
     if (!webpImage) return;
 
     setIsUploading(true);
-    const token = localStorage.getItem("token");
     const name = Date.now() + "_avatar.webp";
     const newimage = await urlToFile(webpImage, name);
 
@@ -115,61 +115,94 @@ const Photo = () => {
     data.append("oldimage", useralldetail?.profilepic || "");
 
     const toastId = toast.loading("Uploading picture... 0%");
-    const xhr = new XMLHttpRequest();
 
-    xhr.open("POST", `${import.meta.env.VITE_API_ADDRESS}photo`, true);
-    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    const uploadWithToken = (authToken, allowRetry) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${import.meta.env.VITE_API_ADDRESS}photo`, true);
+      xhr.setRequestHeader("Authorization", `Bearer ${authToken}`);
 
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        const percentage = Math.round((event.loaded * 100) / event.total);
-        setProgress(percentage);
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          const percentage = Math.round((event.loaded * 100) / event.total);
+          setProgress(percentage);
+          toast.update(toastId, {
+            render: `Uploading picture... ${percentage}%`,
+            isLoading: true,
+          });
+        }
+      };
+
+      xhr.onload = async () => {
+        if (xhr.status === 401 && allowRetry) {
+          try {
+            const refreshed = await refreshAccessToken();
+            uploadWithToken(refreshed, false);
+          } catch (err) {
+            setIsUploading(false);
+            setProgress(0);
+            toast.update(toastId, {
+              render: err?.message || "Session expired. Please log in again.",
+              type: "error",
+              isLoading: false,
+              autoClose: 2500,
+            });
+          }
+          return;
+        }
+
+        setIsUploading(false);
+        setProgress(0);
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const response = JSON.parse(xhr.responseText);
+          dispatch(profilepicupdtae(response.url));
+          setShowPhotoModal(false);
+          setWebpImage(null);
+          setSelectedFile(null);
+
+          toast.update(toastId, {
+            render: "Profile picture updated successfully!",
+            type: "success",
+            isLoading: false,
+            autoClose: 1500,
+          });
+        } else {
+          toast.update(toastId, {
+            render: "Failed to upload picture",
+            type: "error",
+            isLoading: false,
+            autoClose: 2000,
+          });
+        }
+      };
+
+      xhr.onerror = () => {
+        setIsUploading(false);
+        setProgress(0);
         toast.update(toastId, {
-          render: `Uploading picture... ${percentage}%`,
-          isLoading: true,
-        });
-      }
-    };
-
-    xhr.onload = () => {
-      setIsUploading(false);
-      setProgress(0);
-
-      if (xhr.status >= 200 && xhr.status < 300) {
-        const response = JSON.parse(xhr.responseText);
-        dispatch(profilepicupdtae(response.url));
-        setShowPhotoModal(false);
-        setWebpImage(null);
-        setSelectedFile(null);
-
-        toast.update(toastId, {
-          render: "Profile picture updated successfully!",
-          type: "success",
-          isLoading: false,
-          autoClose: 1500,
-        });
-      } else {
-        toast.update(toastId, {
-          render: "Failed to upload picture",
+          render: "Network error occurred",
           type: "error",
           isLoading: false,
           autoClose: 2000,
         });
-      }
+      };
+
+      xhr.send(data);
     };
 
-    xhr.onerror = () => {
+    try {
+      const token = await getValidAccessToken();
+      uploadWithToken(token, true);
+    } catch (err) {
       setIsUploading(false);
       setProgress(0);
       toast.update(toastId, {
-        render: "Network error occurred",
+        render: err?.message || "Session expired. Please log in again.",
         type: "error",
         isLoading: false,
-        autoClose: 2000,
+        autoClose: 2500,
       });
-    };
-
-    xhr.send(data);
+    }
   };
 
   const handleUpdateDetails = async (e) => {

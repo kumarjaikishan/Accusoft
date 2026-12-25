@@ -91,7 +91,6 @@ const addexpense = asyncHandler(async (req, res, next) => {
 const delmany = asyncHandler(async (req, res, next) => {
     const id = req.body.ExpIds;
     const userId = req.userid;
-    console.log("id",id);
 
     if (!Array.isArray(id) || id.length === 0) {
         throw new ApiError(422, "Valid ID array required");
@@ -194,62 +193,65 @@ const explist = asyncHandler(async (req, res, next) => {
     const skip = (page - 1) * limit;
 
 const pipeline = [
-        { $match: { userid:     toObjId(req.userid) } },
-        {
-            $lookup: {
-                from: 'ledgers',
-                localField: 'ledger',
-                foreignField: '_id',
-                as: 'ledger',
-            },
-        },
-        { $unwind: { path: '$ledger', preserveNullAndEmptyArrays: true } },
+        { $match: { userid: toObjId(req.userid) } },
     ];
 
     if (search) {
         const safe = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const regex = new RegExp(safe, 'i');
-        pipeline.push({
-            $match: {
-                $or: [
-                    { narration: regex },
-                    { 'ledger.ledger': regex },
-                    // amount is numeric; match it as a string for free-text search
-                    { $expr: { $regexMatch: { input: { $toString: '$amount' }, regex: safe, options: 'i' } } },
-                ],
-            },
-        });
+        // Pre-match ledger IDs on the small user ledger list so $match filters before any $lookup
+        const matchedLedgers = await ledger.find({ userid: req.userid, ledger: regex }).select('_id').lean();
+        const orConditions = [
+            { narration: regex },
+            // amount is numeric; match it as a string for free-text search
+            { $expr: { $regexMatch: { input: { $toString: '$amount' }, regex: safe, options: 'i' } } },
+        ];
+        if (matchedLedgers.length > 0) {
+            orConditions.push({ ledger: { $in: matchedLedgers.map((l) => l._id) } });
+        }
+        pipeline.push({ $match: { $or: orConditions } });
     }
 
-    pipeline.push({ $sort: { date: -1, _id: -1 } });
-
-    pipeline.push({
-        $facet: {
-            items: [
-                { $skip: skip },
-                { $limit: limit },
-                {
-                    $project: {
-                        _id: 1,
-                        date: 1,
-                        amount: 1,
-                        narration: 1,
-                        'ledger._id': 1,
-                        'ledger.ledger': 1,
+    // Both search and non-search paths sort and paginate first, then $lookup only the current page rows.
+    pipeline.push(
+        { $sort: { date: -1, _id: -1 } },
+        {
+            $facet: {
+                items: [
+                    { $skip: skip },
+                    { $limit: limit },
+                    {
+                        $lookup: {
+                            from: 'ledgers',
+                            localField: 'ledger',
+                            foreignField: '_id',
+                            as: 'ledger',
+                        },
                     },
-                },
-            ],
-            meta: [
-                {
-                    $group: {
-                        _id: null,
-                        total: { $sum: 1 },
-                        sumAmount: { $sum: '$amount' },
+                    { $unwind: { path: '$ledger', preserveNullAndEmptyArrays: true } },
+                    {
+                        $project: {
+                            _id: 1,
+                            date: 1,
+                            amount: 1,
+                            narration: 1,
+                            'ledger._id': 1,
+                            'ledger.ledger': 1,
+                        },
                     },
-                },
-            ],
-        },
-    });
+                ],
+                meta: [
+                    {
+                        $group: {
+                            _id: null,
+                            total: { $sum: 1 },
+                            sumAmount: { $sum: '$amount' },
+                        },
+                    },
+                ],
+            },
+        }
+    );
 
     const [result] = await expense.aggregate(pipeline);
     const meta = result?.meta?.[0] || { total: 0, sumAmount: 0 };
@@ -276,12 +278,11 @@ const ledgerSummary = asyncHandler(async (req, res, next) => {
         throw new ApiError(400, 'month and year are required');
     }
 
-    const mongoose = require('mongoose');
     const startDate = dayjs(`${year}-${String(month + 1).padStart(2, '0')}-01`).startOf('month').toDate();
     const endDate = dayjs(startDate).endOf('month').toDate();
 
     const [ledgers, sums] = await Promise.all([
-        ledger.find({ userid: req.userid }).select({ ledger: 1, budget: 1 }).sort({ createdAt: -1 }),
+        ledger.find({ userid: req.userid }).select({ ledger: 1, budget: 1 }).sort({ createdAt: -1 }).lean(),
         expense.aggregate([
             {
                 $match: {
@@ -341,23 +342,24 @@ const homeSummary = asyncHandler(async (req, res, next) => {
         ];
     }
 
-    const [minDateResult] = await expense.aggregate([
-        { $match: { userid: uid } },
-        { $group: { _id: null, minDate: { $min: '$date' } } },
-    ]);
+    // Bound outer $match to the widest bucket (~1 year) so MongoDB uses { userid, date }
+    const outerStart = ranges.yearsum[0];
+    const outerEnd = today.endOf('day').toDate();
+    const chartStart12 = today.subtract(11, 'month').startOf('month').toDate();
 
-    const minDate = minDateResult?.minDate ? dayjs(minDateResult.minDate) : null;
-    const currentMonth = today.startOf('month');
-    const startMonth = minDate ? minDate.startOf('month') : currentMonth;
-    const monthsToGenerate = minDate
-        ? Math.min(currentMonth.diff(startMonth, 'month') + 1, 12)
-        : 1;
-    const chartStart = today.subtract(monthsToGenerate - 1, 'month').startOf('month').toDate();
-
-    const [sumFacets, monthlyRows, recent] = await Promise.all([
-        expense.aggregate([{ $match: { userid: uid } }, { $facet: facet }]),
+    const [minDateResult, sumFacets, monthlyRows, recent] = await Promise.all([
         expense.aggregate([
-            { $match: { userid: uid, date: { $gte: chartStart } } },
+            { $match: { userid: uid } },
+            { $sort: { date: 1 } },
+            { $limit: 1 },
+            { $project: { _id: 0, minDate: '$date' } },
+        ]),
+        expense.aggregate([
+            { $match: { userid: uid, date: { $gte: outerStart, $lte: outerEnd } } },
+            { $facet: facet },
+        ]),
+        expense.aggregate([
+            { $match: { userid: uid, date: { $gte: chartStart12 } } },
             {
                 $group: {
                     _id: { $dateToString: { format: '%Y-%m', date: '$date' } },
@@ -369,8 +371,16 @@ const homeSummary = asyncHandler(async (req, res, next) => {
             .find({ userid: req.userid })
             .populate({ path: 'ledger', select: 'ledger' })
             .sort({ date: -1, _id: -1 })
-            .limit(5),
+            .limit(5)
+            .lean(),
     ]);
+
+    const minDate = minDateResult?.[0]?.minDate ? dayjs(minDateResult[0].minDate) : null;
+    const currentMonth = today.startOf('month');
+    const startMonth = minDate ? minDate.startOf('month') : currentMonth;
+    const monthsToGenerate = minDate
+        ? Math.min(currentMonth.diff(startMonth, 'month') + 1, 12)
+        : 1;
 
     const sums = {};
     for (const key of Object.keys(ranges)) {
@@ -402,25 +412,39 @@ const explistRange = asyncHandler(async (req, res, next) => {
     const startDate = dayjs(from).startOf('day').toDate();
     const endDate = dayjs(to).endOf('day').toDate();
 
-    const pipeline = [
-        { $match: { userid: toObjId(req.userid), date: { $gte: startDate, $lte: endDate } } },
-        { $lookup: { from: 'ledgers', localField: 'ledger', foreignField: '_id', as: 'ledger' } },
-        { $unwind: { path: '$ledger', preserveNullAndEmptyArrays: true } },
-    ];
-
+    const matchStage = { userid: toObjId(req.userid), date: { $gte: startDate, $lte: endDate } };
     if (ledgerName && ledgerName !== 'all') {
-        pipeline.push({ $match: { 'ledger.ledger': ledgerName } });
+        const targetLedger = await ledger.findOne({ userid: req.userid, ledger: ledgerName }).select('_id').lean();
+        if (!targetLedger) {
+            return res.json({ message: 'ok', items: [], sumAmount: 0 });
+        }
+        // Uses compound index { userid: 1, ledger: 1, date: -1 } with no pre-filter $lookup
+        matchStage.ledger = targetLedger._id;
     }
 
-    pipeline.push({ $sort: { date: -1, _id: -1 } });
-
-    // Compute sum inside MongoDB — avoids fetching all rows to Node just to reduce() them
-    pipeline.push({
-        $facet: {
-            items: [],
-            meta: [{ $group: { _id: null, sumAmount: { $sum: '$amount' } } }]
+    const pipeline = [
+        { $match: matchStage },
+        { $sort: { date: -1, _id: -1 } },
+        {
+            $facet: {
+                items: [
+                    { $lookup: { from: 'ledgers', localField: 'ledger', foreignField: '_id', as: 'ledger' } },
+                    { $unwind: { path: '$ledger', preserveNullAndEmptyArrays: true } },
+                    {
+                        $project: {
+                            _id: 1,
+                            date: 1,
+                            amount: 1,
+                            narration: 1,
+                            'ledger._id': 1,
+                            'ledger.ledger': 1,
+                        },
+                    },
+                ],
+                meta: [{ $group: { _id: null, sumAmount: { $sum: '$amount' } } }]
+            }
         }
-    });
+    ];
 
     const [result] = await expense.aggregate(pipeline);
     const items = result?.items || [];
@@ -466,12 +490,18 @@ const expdetail = asyncHandler(async (req, res, next) => {
         throw new ApiError(400, "Expense Id is Required");
     }
 
-    const result = await expense.findOne({ _id: expId }).populate({ path: 'ledger', select: 'ledger' }).lean();
-    if (result) {
-        return res.json({
-            data: result
-        });
+    const filter = req.user?.isAdmin
+        ? { _id: expId }
+        : { _id: expId, userid: req.userid };
+
+    const result = await expense.findOne(filter).populate({ path: 'ledger', select: 'ledger' }).lean();
+    if (!result) {
+        throw new ApiError(404, "Expense not found");
     }
+
+    return res.json({
+        data: result
+    });
 });
 
 const userledger = asyncHandler(async (req, res, next) => {

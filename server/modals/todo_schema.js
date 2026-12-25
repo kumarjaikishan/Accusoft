@@ -4,8 +4,7 @@ const todoSchema = new mongoose.Schema({
     userid: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'user',
-        required: true,
-        index: true
+        required: true
     },
     title: {
         type: String,
@@ -19,8 +18,7 @@ const todoSchema = new mongoose.Schema({
     },
     completed: {
         type: Boolean,
-        default: false,
-        index: true
+        default: false
     },
     priority: {
         type: String,
@@ -37,7 +35,7 @@ const todoSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-todoSchema.index({ userid: 1, completed: 1, createdAt: -1 });
+todoSchema.index({ userid: 1, completed: 1, dueDate: 1, createdAt: -1 });
 
 const Todo = mongoose.model('todo', todoSchema);
 module.exports = Todo;

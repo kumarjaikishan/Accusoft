@@ -87,7 +87,7 @@ const safeFetch = async (url, options) => {
     }
 };
 
-const refreshAccessToken = async () => {
+export const refreshAccessToken = async () => {
     if (refreshPromise) return refreshPromise;
 
     refreshPromise = (async () => {
@@ -127,7 +127,9 @@ const refreshAccessToken = async () => {
             localStorage.setItem("token", newToken);
             return newToken;
         } catch (err) {
-            localStorage.removeItem("token");
+            if (err?.status === 401 || err?.status === 403 || err?.code === "AUTH_EXPIRED") {
+                localStorage.removeItem("token");
+            }
             throw err;
         } finally {
             refreshPromise = null;
@@ -135,6 +137,14 @@ const refreshAccessToken = async () => {
     })();
 
     return refreshPromise;
+};
+
+export const getValidAccessToken = async () => {
+    let token = localStorage.getItem("token");
+    if (token && isTokenExpired(token)) {
+        token = await refreshAccessToken();
+    }
+    return token;
 };
 
 export const apiClient = async ({
@@ -145,7 +155,18 @@ export const apiClient = async ({
 }) => {
     let token = localStorage.getItem("token");
     const endpoint = String(url || "").replace(/^\/+/, "");
-    const authEndpoints = ["login", "signup", "checkmail", "setpassword", "refresh", "logout"];
+    const authEndpoints = [
+        "login",
+        "signup",
+        "checkmail",
+        "setpassword",
+        "refresh",
+        "logout",
+        "auth/google",
+        "verify-otp",
+        "reset-password-otp",
+        "resend-otp",
+    ];
     const isAuthRequest = authEndpoints.includes(endpoint);
     const payload = body !== null ? body : data;
 
@@ -185,9 +206,11 @@ export const apiClient = async ({
     }
 
     if (!response.ok) {
-        const isAuthFailure = response.status === 401 || response.status === 403;
+        const message = getResponseMessage(resData, "Request failed. Please try again.");
+        const isInvalidToken = response.status === 403 && message.toLowerCase().includes("invalid token");
+        const isAuthFailure = response.status === 401 || isInvalidToken;
 
-        throw createApiError(getResponseMessage(resData, "Request failed. Please try again."), {
+        throw createApiError(message, {
             status: response.status,
             payload: resData,
             code: isAuthFailure && !isAuthRequest ? "AUTH_EXPIRED" : "HTTP_ERROR",

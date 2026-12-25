@@ -34,11 +34,9 @@ const expe = new mongo.Schema({
     }
 }, { timestamps: true });
 
-// ⚡ HIGH PERFORMANCE COMPOUND INDEXES
-expe.index({ userid: 1, date: -1 });
+// ⚡ HIGH PERFORMANCE COMPOUND INDEXES (matches all query + sort patterns)
+expe.index({ userid: 1, date: -1, _id: -1 });
 expe.index({ userid: 1, ledger: 1, date: -1 });
-expe.index({ userid: 1, createdAt: -1 });
-expe.index({ accountLedgerEntryId: 1 });
 
 const expense = new mongo.model("expense", expe);
 module.exports = expense;

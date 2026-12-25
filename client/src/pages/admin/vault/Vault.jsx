@@ -17,10 +17,10 @@ import {
 } from '../../../utils/cryptoVault';
 import VaultItemModal from './VaultItemModal';
 import Modalbox from '../../../components/custommodal/Modalbox';
-
-const API_BASE = (import.meta.env.VITE_API_ADDRESS || "http://localhost:5000/api/").replace(/\/+$/, "");
+import { useApi } from '../../../utils/useApi';
 
 const Vault = () => {
+    const { request } = useApi();
     // ---------- STATE ----------
     const [isLoadingMeta, setIsLoadingMeta] = useState(true);
     const [isInitialized, setIsInitialized] = useState(false);
@@ -63,36 +63,26 @@ const Vault = () => {
     const [editingItem, setEditingItem] = useState(null);
     const [deleteConfirmItem, setDeleteConfirmItem] = useState(null);
 
-    const token = localStorage.getItem("token");
-
     // ---------- API CALLS ----------
-
-    const getAuthHeaders = useCallback(() => ({
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-    }), [token]);
 
     // Fetch Vault Metadata
     const fetchVaultMeta = useCallback(async () => {
         setIsLoadingMeta(true);
         try {
-            const res = await fetch(`${API_BASE}/admin/vault/meta`, {
-                headers: getAuthHeaders()
+            const data = await request({
+                url: 'admin/vault/meta',
+                method: 'GET',
+                suppressToast: true,
             });
-            const data = await res.json();
-            if (res.ok) {
-                setIsInitialized(data.isInitialized);
-                setVaultMeta(data);
-            } else {
-                toast.error(data.message || "Failed to load vault status.");
-            }
+            setIsInitialized(data.isInitialized);
+            setVaultMeta(data);
         } catch (err) {
             console.error(err);
-            toast.error("Error connecting to server.");
+            toast.error(err?.message || "Failed to load vault status.");
         } finally {
             setIsLoadingMeta(false);
         }
-    }, [getAuthHeaders]);
+    }, [request]);
 
     useEffect(() => {
         fetchVaultMeta();
@@ -102,34 +92,31 @@ const Vault = () => {
     const fetchAndDecryptItems = useCallback(async (key) => {
         setIsLoadingItems(true);
         try {
-            const res = await fetch(`${API_BASE}/admin/vault/items`, {
-                headers: getAuthHeaders()
+            const data = await request({
+                url: 'admin/vault/items',
+                method: 'GET',
+                suppressToast: true,
             });
-            const data = await res.json();
-            if (res.ok) {
-                setRawItems(data.items || []);
-                
-                // Decrypt all items locally in browser
-                const decryptedList = await Promise.all(
-                    (data.items || []).map(async (item) => {
-                        const decrypted = await decryptCredential(item.encryptedData, item.iv, key);
-                        return {
-                            ...item,
-                            decrypted: decrypted || { id: "", password: "", description: "" }
-                        };
-                    })
-                );
-                setDecryptedItems(decryptedList);
-            } else {
-                toast.error(data.message || "Failed to fetch credentials.");
-            }
+            setRawItems(data.items || []);
+
+            // Decrypt all items locally in browser
+            const decryptedList = await Promise.all(
+                (data.items || []).map(async (item) => {
+                    const decrypted = await decryptCredential(item.encryptedData, item.iv, key);
+                    return {
+                        ...item,
+                        decrypted: decrypted || { id: "", password: "", description: "" }
+                    };
+                })
+            );
+            setDecryptedItems(decryptedList);
         } catch (err) {
             console.error(err);
-            toast.error("Failed to decrypt vault records.");
+            toast.error(err?.message || "Failed to fetch credentials.");
         } finally {
             setIsLoadingItems(false);
         }
-    }, [getAuthHeaders]);
+    }, [request]);
 
     // ---------- VAULT SETUP ----------
 
@@ -150,31 +137,27 @@ const Vault = () => {
             const derivedKey = await deriveMasterKey(setupPassword, salt);
             const { checkCiphertext, checkIv } = await createVerificationToken(derivedKey);
 
-            const res = await fetch(`${API_BASE}/admin/vault/init`, {
-                method: "POST",
-                headers: getAuthHeaders(),
-                body: JSON.stringify({
+            await request({
+                url: 'admin/vault/init',
+                method: 'POST',
+                body: {
                     salt,
                     checkCiphertext,
                     checkIv,
                     hint: setupHint.trim()
-                })
+                },
+                suppressToast: true,
             });
 
-            const data = await res.json();
-            if (res.ok) {
-                toast.success("Zero-Knowledge Vault initialized successfully!");
-                setMasterKey(derivedKey);
-                setIsUnlocked(true);
-                setIsInitialized(true);
-                setVaultMeta({ isInitialized: true, salt, checkCiphertext, checkIv, hint: setupHint });
-                setDecryptedItems([]);
-            } else {
-                toast.error(data.message || "Setup failed.");
-            }
+            toast.success("Zero-Knowledge Vault initialized successfully!");
+            setMasterKey(derivedKey);
+            setIsUnlocked(true);
+            setIsInitialized(true);
+            setVaultMeta({ isInitialized: true, salt, checkCiphertext, checkIv, hint: setupHint });
+            setDecryptedItems([]);
         } catch (err) {
             console.error(err);
-            toast.error("Failed to initialize cryptographic vault.");
+            toast.error(err?.message || "Failed to initialize cryptographic vault.");
         } finally {
             setIsSettingUp(false);
         }
@@ -243,42 +226,36 @@ const Vault = () => {
 
         const { encryptedData, iv } = await encryptCredential(sensitiveData, masterKey);
 
-        if (editingItem) {
-            // Update
-            const res = await fetch(`${API_BASE}/admin/vault/item/${editingItem._id}`, {
-                method: "PUT",
-                headers: getAuthHeaders(),
-                body: JSON.stringify({
-                    name: payload.name,
-                    encryptedData,
-                    iv
-                })
-            });
-            const data = await res.json();
-            if (res.ok) {
+        try {
+            if (editingItem) {
+                await request({
+                    url: `admin/vault/item/${editingItem._id}`,
+                    method: 'PUT',
+                    body: {
+                        name: payload.name,
+                        encryptedData,
+                        iv
+                    },
+                    suppressToast: true,
+                });
                 toast.success("Credential updated securely!");
                 await fetchAndDecryptItems(masterKey);
             } else {
-                toast.error(data.message || "Failed to update item.");
-            }
-        } else {
-            // Create
-            const res = await fetch(`${API_BASE}/admin/vault/item`, {
-                method: "POST",
-                headers: getAuthHeaders(),
-                body: JSON.stringify({
-                    name: payload.name,
-                    encryptedData,
-                    iv
-                })
-            });
-            const data = await res.json();
-            if (res.ok) {
+                await request({
+                    url: 'admin/vault/item',
+                    method: 'POST',
+                    body: {
+                        name: payload.name,
+                        encryptedData,
+                        iv
+                    },
+                    suppressToast: true,
+                });
                 toast.success("Credential encrypted & saved!");
                 await fetchAndDecryptItems(masterKey);
-            } else {
-                toast.error(data.message || "Failed to create item.");
             }
+        } catch (err) {
+            toast.error(err?.message || (editingItem ? "Failed to update item." : "Failed to create item."));
         }
     };
 
@@ -286,21 +263,17 @@ const Vault = () => {
 
     const handleDeleteItem = async (id) => {
         try {
-            const res = await fetch(`${API_BASE}/admin/vault/item/${id}`, {
-                method: "DELETE",
-                headers: getAuthHeaders()
+            await request({
+                url: `admin/vault/item/${id}`,
+                method: 'DELETE',
+                suppressToast: true,
             });
-            const data = await res.json();
-            if (res.ok) {
-                toast.success("Credential deleted permanently.");
-                setDecryptedItems(prev => prev.filter(item => item._id !== id));
-                setDeleteConfirmItem(null);
-            } else {
-                toast.error(data.message || "Failed to delete item.");
-            }
+            toast.success("Credential deleted permanently.");
+            setDecryptedItems(prev => prev.filter(item => item._id !== id));
+            setDeleteConfirmItem(null);
         } catch (err) {
             console.error(err);
-            toast.error("Error deleting item.");
+            toast.error(err?.message || "Error deleting item.");
         }
     };
 

@@ -11,7 +11,7 @@ import DatePicker from '../../components/common/DatePicker';
 import Button from '../../components/common/Button';
 
 const ExpenseModalbox = ({ modal, disable, handlechange, fields, isupdate, sub, setmodal, setisupdate, reset, onSuccess }) => {
-    const useralldetail = useSelector((state) => state.userexplist);
+    const ledgerlist = useSelector((state) => state.userexplist?.ledgerlist);
     const mainColor = useSelector((state) => state.theme?.mainColor);
     const dispatch = useDispatch();
     const { request, loading } = useApi();
@@ -64,7 +64,7 @@ const ExpenseModalbox = ({ modal, disable, handlechange, fields, isupdate, sub, 
         }
     };
 
-    const ledgerOptions = (useralldetail?.ledgerlist || []).map(item => ({
+    const ledgerOptions = (ledgerlist || []).map(item => ({
         value: item._id,
         label: item.ledger ? item.ledger.charAt(0).toUpperCase() + item.ledger.slice(1) : ''
     }));

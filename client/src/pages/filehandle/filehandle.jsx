@@ -4,8 +4,10 @@ import { toast } from '../../utils/toast';
 import { confirmDialog } from '../../utils/confirm';
 import TextInput from '../../components/common/TextInput';
 import Button from '../../components/common/Button';
+import { useApi } from '../../utils/useApi';
 
 const Filehandle = () => {
+    const { request } = useApi();
     const [files, setfiles] = useState([]);
     const [ure, seture] = useState([]);
     const [emails, setEmails] = useState('');
@@ -38,16 +40,16 @@ const Filehandle = () => {
     };
 
     const firstfetch = async () => {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`${import.meta.env.VITE_API_ADDRESS}getFilejobs`, {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
-            },
-        });
-        const data = await res.json();
-        setjobs(data?.filejobs);
+        try {
+            const data = await request({
+                url: 'getFilejobs',
+                method: 'GET',
+                suppressToast: true,
+            });
+            setjobs(data?.filejobs);
+        } catch (error) {
+            console.error('Failed to fetch file jobs:', error);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -65,7 +67,6 @@ const Filehandle = () => {
         const emailRecipients = emails.split(',').map(email => email.trim());
         try {
             setdisable(true);
-            const token = localStorage.getItem("token");
             const filesen = files.map(file => {
                 const fileExtension = file.name.split('.').pop();
                 const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
@@ -76,18 +77,12 @@ const Filehandle = () => {
                 };
             });
 
-            const res = await fetch(`${import.meta.env.VITE_API_ADDRESS}createFileurl`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({ files: filesen })
+            const { urls } = await request({
+                url: 'createFileurl',
+                method: 'POST',
+                body: { files: filesen },
+                suppressToast: true,
             });
-
-            if (!res.ok) throw new Error("Error occurred while creating presigned URLs");
-
-            const { urls } = await res.json();
 
             await Promise.all(
                 urls.map(async (urlObj, index) => {
@@ -103,13 +98,10 @@ const Filehandle = () => {
                 })
             );
 
-            const fileJobRes = await fetch(`${import.meta.env.VITE_API_ADDRESS}createFileJob`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({
+            const { message } = await request({
+                url: 'createFileJob',
+                method: 'POST',
+                body: {
                     emailRecipients,
                     days,
                     messagee,
@@ -117,19 +109,18 @@ const Filehandle = () => {
                         filename: filesen[index].filename,
                         url: urlObj.url.split('?')[0]
                     }))
-                })
+                },
+                suppressToast: true,
             });
 
             setdisable(false);
-            if (!fileJobRes.ok) throw new Error("Error occurred while creating the file job");
-            const { message } = await fileJobRes.json();
-            firstfetch();
+            await firstfetch();
             reset();
             toast.update(id, { render: message, type: "success", isLoading: false, autoClose: 1300 });
         } catch (error) {
             setdisable(false);
             console.error('Failed to create file job:', error);
-            toast.update(id, { render: error.message, type: "warning", isLoading: false, autoClose: 2600 });
+            toast.update(id, { render: error?.message || "Failed to create file job", type: "warning", isLoading: false, autoClose: 2600 });
         }
     };
 
@@ -154,22 +145,18 @@ const Filehandle = () => {
 
         if (willDelete) {
             try {
-                const token = localStorage.getItem("token");
-                const jobdelete = await fetch(`${import.meta.env.VITE_API_ADDRESS}deleteFileJob`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({ jobid })
+                const data = await request({
+                    url: 'deleteFileJob',
+                    method: 'POST',
+                    body: { jobid },
+                    suppressToast: true,
                 });
-                const data = await jobdelete.json();
-                if (!jobdelete.ok) return toast.warn(data.message, { autoClose: 1900 });
-                firstfetch();
+                await firstfetch();
                 reset();
-                toast.success(data.message, { autoClose: 1500 });
+                toast.success(data?.message || "Deleted successfully", { autoClose: 1500 });
             } catch (error) {
-                console.log(error);
+                toast.warn(error?.message || "Failed to delete job", { autoClose: 1900 });
+                console.error(error);
             }
         }
     };
@@ -185,9 +172,6 @@ const Filehandle = () => {
     };
 
     const update = async () => {
-        const token = localStorage.getItem("token");
-        const apiUrl = import.meta.env.VITE_API_ADDRESS;
-
         try {
             if (files.length) {
                 const filesen = files.map(file => {
@@ -199,27 +183,22 @@ const Filehandle = () => {
                     };
                 });
 
-                const res = await fetch(`${apiUrl}createFileurl`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({ files: filesen })
+                const { urls } = await request({
+                    url: 'createFileurl',
+                    method: 'POST',
+                    body: { files: filesen },
+                    suppressToast: true,
                 });
 
-                if (!res.ok) throw new Error("Error occurred while creating presigned URLs");
-
-                const { urls } = await res.json();
-
                 await Promise.all(
-                    urls.map((urlObj, index) =>
-                        fetch(urlObj.url, {
+                    urls.map(async (urlObj, index) => {
+                        const uploadRes = await fetch(urlObj.url, {
                             method: "PUT",
                             headers: { "Content-Type": files[index].type },
                             body: files[index]
-                        })
-                    )
+                        });
+                        if (!uploadRes.ok) throw new Error(`Error uploading file: ${files[index].name}`);
+                    })
                 );
 
                 await updateJob(urls.map((urlObj, index) => ({
@@ -230,73 +209,57 @@ const Filehandle = () => {
                 await updateJob();
             }
 
-            firstfetch();
+            await firstfetch();
             setisupdate(false);
             reset();
             toast.success("Update successful", { autoClose: 1500 });
         } catch (error) {
             setisupdate(false);
             console.error(error);
-            toast.error(error.message, { autoClose: 2300 });
+            toast.error(error?.message || "Update failed", { autoClose: 2300 });
         }
     };
 
     const updateJob = async (fileData = []) => {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`${import.meta.env.VITE_API_ADDRESS}updateJob`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
-            },
-            body: JSON.stringify({
+        await request({
+            url: 'updateJob',
+            method: 'POST',
+            body: {
                 jobid, emails, days, messagee, files: fileData
-            })
+            },
+            suppressToast: true,
         });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message);
     };
 
     const updateTimerall = async () => {
         try {
-            const token = localStorage.getItem("token");
-            const updatequery = await fetch(`${import.meta.env.VITE_API_ADDRESS}updateTimerall`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({})
+            const data = await request({
+                url: 'updateTimerall',
+                method: 'POST',
+                body: {},
+                suppressToast: true,
             });
-            const data = await updatequery.json();
-            if (!updatequery.ok) return toast.warn(data.message, { autoClose: 1900 });
-            firstfetch();
-            toast.success(data.message, { autoClose: 1500 });
+            await firstfetch();
+            toast.success(data?.message || "Timers updated", { autoClose: 1500 });
         } catch (error) {
-            console.log(error);
-            toast.error(error.message, { autoClose: 2300 });
+            console.error(error);
+            toast.error(error?.message || "Failed to update timers", { autoClose: 2300 });
         }
     };
 
     const updateTimerone = async (jobid) => {
         try {
-            const token = localStorage.getItem("token");
-            const updatequery = await fetch(`${import.meta.env.VITE_API_ADDRESS}updateoneTimer`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify({ jobid })
+            const data = await request({
+                url: 'updateoneTimer',
+                method: 'POST',
+                body: { jobid },
+                suppressToast: true,
             });
-            const data = await updatequery.json();
-            if (!updatequery.ok) return toast.warn(data.message, { autoClose: 1900 });
-            firstfetch();
-            toast.success(data.message, { autoClose: 1500 });
+            await firstfetch();
+            toast.success(data?.message || "Timer updated", { autoClose: 1500 });
         } catch (error) {
-            console.log(error);
-            toast.error(error.message, { autoClose: 2300 });
+            console.error(error);
+            toast.error(error?.message || "Failed to update timer", { autoClose: 2300 });
         }
     };
 
@@ -311,29 +274,24 @@ const Filehandle = () => {
 
         if (willDelete) {
             try {
-                const token = localStorage.getItem("token");
-                const updatequery = await fetch(`${import.meta.env.VITE_API_ADDRESS}deleteasset`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({
+                const data = await request({
+                    url: 'deleteasset',
+                    method: 'POST',
+                    body: {
                         url: url.url,
                         index, jobid
-                    })
+                    },
+                    suppressToast: true,
                 });
-                const data = await updatequery.json();
                 setmodalopen(false);
                 reset();
-                if (!updatequery.ok) return toast.warn(data.message, { autoClose: 1900 });
-                firstfetch();
-                toast.success(data.message, { autoClose: 1500 });
+                await firstfetch();
+                toast.success(data?.message || "Asset deleted", { autoClose: 1500 });
             } catch (error) {
                 reset();
                 setmodalopen(false);
-                console.log(error);
-                toast.error(error.message, { autoClose: 2300 });
+                console.error(error);
+                toast.error(error?.message || "Failed to delete asset", { autoClose: 2300 });
             }
         }
     };

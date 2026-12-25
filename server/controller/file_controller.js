@@ -42,79 +42,83 @@ const createFileurl = asyncHandler(async (req, res) => {
 });
 
 const deleteFileJob = asyncHandler(async (req, res) => {
-    const job = await File.findById(req.body.jobid);
+    const job = await File.findOneAndDelete({ _id: req.body.jobid, userid: req.userid });
 
     if (!job) {
         return res.status(404).json({ message: "Job not found" });
     }
 
-    await File.findByIdAndDelete(req.body.jobid);
-
     // Delete associated files from S3
-    for (const urls of job.fileUrls) {
-        await deleteObjectUrl(urls.url.split('.com/')[1].split('%20').join(' '));
-    }
+    await Promise.all(
+        (job.fileUrls || []).map((urls) =>
+            deleteObjectUrl(urls.url.split('.com/')[1].split('%20').join(' '))
+        )
+    );
 
     return res.status(200).json({ message: 'Job deleted successfully' });
 });
 const deleteasset = asyncHandler(async (req, res) => {
-    // console.log(req.body)
-    // console.log(req.body.url.split('.com/')[1].split('%20').join(' '))
-
     if (!req.body.url) {
         return res.status(404).json({ message: "url not found" });
     }
+    const which = await File.findOne({ _id: req.body.jobid, userid: req.userid });
+    if (!which) {
+        return res.status(404).json({ message: "Job not found" });
+    }
     await deleteObjectUrl(req.body.url.split('.com/')[1].split('%20').join(' '));
-    const which = await File.findById(req.body.jobid)
     const filteredurl = which.fileUrls.filter((url, ind) => req.body.index != ind);
-    await File.findByIdAndUpdate(req.body.jobid, { fileUrls: filteredurl })
+    await File.findOneAndUpdate({ _id: req.body.jobid, userid: req.userid }, { fileUrls: filteredurl });
 
     return res.status(200).json({ message: 'File deleted successfully' });
 });
 
 
 const getFilejobs = asyncHandler(async (req, res) => {
-
-    const filejobs = await File.find({ userid: req.userid });  // You already created this function
+    const filejobs = await File.find({ userid: req.userid }).lean();
 
     return res.status(201).json({ filejobs });
 });
 
 // update timer
-const updateTimerall = asyncHandler(async (req, res) => {
+const updateTimerall = asyncHandler(async (req, res, next) => {
+    const currentDate = new Date();
+    const result = await File.updateMany(
+        { userid: req.userid },
+        [
+            {
+                $set: {
+                    expiryDate: {
+                        $dateAdd: {
+                            startDate: currentDate,
+                            unit: 'day',
+                            amount: '$days'
+                        }
+                    }
+                }
+            }
+        ]
+    );
 
-    // Fetch all file jobs related to the user
-    const fileJobs = await File.find({ userid: req.userid });
-
-    if (!fileJobs || fileJobs.length === 0) {
+    if (result.matchedCount === 0) {
         return next({ status: 400, message: 'No file jobs found for this user' });
     }
-
-    const currentDate = new Date();
-    const updatedJobs = await Promise.all(
-        fileJobs.map(async (job) => {
-            const newExpiryDate = new Date(currentDate);
-            newExpiryDate.setDate(newExpiryDate.getDate() + parseInt(job.days));
-            // newExpiryDate.setDate(newExpiryDate.getDate() + parseInt(13));
-
-            job.expiryDate = newExpiryDate;
-
-            await job.save();
-            return job;
-        })
-    );
 
     return res.status(201).json({
         message: 'Timer Updated successfully'
     });
 });
 const updateoneTimer = asyncHandler(async (req, res) => {
-    const fileJob = await File.findById(req.body.jobid);
     const currentDate = new Date();
     const newExpiryDate = new Date(currentDate);
-    // newExpiryDate.setDate(newExpiryDate.getDate() + parseInt(fileJob.days));
-    newExpiryDate.setDate(newExpiryDate.getDate() + parseInt(-7));
-    const fileJobs = await File.findByIdAndUpdate({ _id: req.body.jobid }, { expiryDate: newExpiryDate });
+    newExpiryDate.setDate(newExpiryDate.getDate() - 7);
+    const updated = await File.findOneAndUpdate(
+        { _id: req.body.jobid, userid: req.userid },
+        { expiryDate: newExpiryDate }
+    );
+
+    if (!updated) {
+        return res.status(404).json({ message: 'Job not found' });
+    }
 
     return res.status(201).json({
         message: 'Timer Updated successfully',
@@ -122,23 +126,38 @@ const updateoneTimer = asyncHandler(async (req, res) => {
 });
 
 const updateJob = asyncHandler(async (req, res) => {
-    // console.log(req.body)
     const { emails, days, messagee } = req.body;
 
     const newExpiryDate = new Date();
     newExpiryDate.setDate(newExpiryDate.getDate() + parseInt(days));
-    if (req.body.files) {
-        const filepreviousUrl = await File.findById(req.body.jobid);
-        const updatedFileUrls = [...filepreviousUrl.fileUrls, ...req.body.files];
-        const fileJob = await File.findByIdAndUpdate(req.body.jobid, {
-            emailRecipients: emails, days, message: messagee,
-            expiryDate: newExpiryDate, fileUrls: updatedFileUrls
-        });
-    }
 
-    const fileJob = await File.findByIdAndUpdate(req.body.jobid, {
-        emailRecipients: emails, days, message: messagee, expiryDate: newExpiryDate
-    });
+    const updateOp = Array.isArray(req.body.files) && req.body.files.length > 0
+        ? {
+            $set: {
+                emailRecipients: emails,
+                days,
+                message: messagee,
+                expiryDate: newExpiryDate,
+            },
+            $push: { fileUrls: { $each: req.body.files } }
+        }
+        : {
+            $set: {
+                emailRecipients: emails,
+                days,
+                message: messagee,
+                expiryDate: newExpiryDate,
+            }
+        };
+
+    const fileJob = await File.findOneAndUpdate(
+        { _id: req.body.jobid, userid: req.userid },
+        updateOp
+    );
+
+    if (!fileJob) {
+        return res.status(404).json({ message: 'Job not found' });
+    }
 
     return res.status(201).json({
         message: 'Job Updated',
@@ -177,10 +196,7 @@ const sendExpiredFiles = async () => {
                   </body>
             </html>
             `
-            const mailsent = await sendemail(recipient, `Urgent Message from ${file.userid.name}`, msg);
-            if (mailsent) {
-                console.log('Email sent successfully')
-            }
+            await sendemail(recipient, `Urgent Message from ${file.userid.name}`, msg);
         }
 
         file.sent = true;

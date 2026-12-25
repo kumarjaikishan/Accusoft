@@ -4,8 +4,7 @@ const ledgerItemSchema = new mongoose.Schema({
     userid: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'user',
-        required: true,
-        index: true
+        required: true
     },
     name: {
         type: String,
@@ -19,9 +18,8 @@ const ledgerItemSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-// Compound indexes
+// Compound index covers userid filter, duplicate check, and sort({ name: 1 })
 ledgerItemSchema.index({ userid: 1, name: 1 });
-ledgerItemSchema.index({ userid: 1, createdAt: -1 });
 
 const AccountLedger = mongoose.model('account_ledger', ledgerItemSchema);
 module.exports = AccountLedger;

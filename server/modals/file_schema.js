@@ -37,5 +37,8 @@ const fileSchema = new mongo.Schema({
     }
 });
 
+fileSchema.index({ userid: 1 });
+fileSchema.index({ sent: 1, expiryDate: 1 });
+
 const fileHandle = new mongo.model("filehandle", fileSchema);
 module.exports = fileHandle;

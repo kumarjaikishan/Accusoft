@@ -254,7 +254,7 @@ const Sidebar = () => {
                                 </NavLink>
 
                                 <NavLink
-                                    to="/admin/logs"
+                                    to="/admin/logger"
                                     className={({ isActive }) => getSubmenuLinkClass(isActive)}
                                     style={({ isActive }) => getSubmenuLinkStyle(isActive)}
                                     onClick={() => handleNavClick("System Logs")}
@@ -274,7 +274,7 @@ const Sidebar = () => {
                                 </NavLink>
 
                                 <NavLink
-                                    to="/admin/tip"
+                                    to="/admin/tips"
                                     className={({ isActive }) => getSubmenuLinkClass(isActive)}
                                     style={({ isActive }) => getSubmenuLinkStyle(isActive)}
                                     onClick={() => handleNavClick("StreamElement")}

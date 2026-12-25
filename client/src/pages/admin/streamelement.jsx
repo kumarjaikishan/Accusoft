@@ -9,11 +9,16 @@ const TipSender = () => {
     const [status, setStatus] = useState('');
     const [loading, setLoading] = useState(false);
 
-    const JWT_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjaXRhZGVsIiwiZXhwIjoxNzY3MjU5OTQ1LCJqdGkiOiJjYzdjMTljMS1hNDczLTRlZWYtOTg4NC1kZTMzN2ZjNTg1NWIiLCJjaGFubmVsIjoiNjRlOWUxM2JiYmQ4ZTc1MWY4YTE1N2M0Iiwicm9sZSI6Im93bmVyIiwiYXV0aFRva2VuIjoicl9yLXI4b2tfQTFQNkRudmtxaWdfeGRNRk9ORTBkaERXa3Z0R2lIQW5Ecmd2bVZZIiwidXNlciI6IjY0ZTllMTNiYmJkOGU3NTFmOGExNTdjMyIsInVzZXJfaWQiOiI2Zjg0ZmNlZC05NzEyLTQ0ZTEtOGYzNC03ZDIzOGJjZmI4YTgiLCJ1c2VyX3JvbGUiOiJjcmVhdG9yIiwicHJvdmlkZXIiOiJ5b3V0dWJlIiwicHJvdmlkZXJfaWQiOiJVQ3cwR1l3alBUUkhoTU5IYWdWNTFJbnciLCJjaGFubmVsX2lkIjoiOGViODhkZGItNTBjYy00ODIyLWIxZjgtN2I4MDNmZTU2NTgyIiwiY3JlYXRvcl9pZCI6ImQ2MTEwOGI3LTg5YzYtNDUxMS05OTE4LWY4OGRmNWRkOWI0YSJ9.i8V5R1yu0H0HUrLEpt6TkpYaUvvAiRyrO58LnAIw1UY';
-    const CHANNEL_ID = '64e9e13bbbd8e751f8a157c4';
+    const JWT_TOKEN = import.meta.env.VITE_STREAMELEMENTS_JWT || '';
+    const CHANNEL_ID = import.meta.env.VITE_STREAMELEMENTS_CHANNEL_ID || '';
 
     const sendTip = async (e) => {
         e?.preventDefault();
+        if (!JWT_TOKEN || !CHANNEL_ID) {
+            setStatus("Missing VITE_STREAMELEMENTS_JWT or VITE_STREAMELEMENTS_CHANNEL_ID in client .env.");
+            toast.error("StreamElements credentials are not configured.");
+            return;
+        }
         if (!username || !amount || Number(amount) <= 0) {
             toast.error("Please enter a valid username and amount.");
             return;

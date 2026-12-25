@@ -19,7 +19,7 @@ const categorySchema = new mongoose.Schema(
   }
 );
 
-// prevent duplicate categories for same user
-categorySchema.index({ name: 1, userId: 1 }, { unique: true });
+// prevent duplicate categories per user and accelerate $match: { userId }
+categorySchema.index({ userId: 1, name: 1 }, { unique: true });
 
 module.exports = mongoose.model("Category", categorySchema);

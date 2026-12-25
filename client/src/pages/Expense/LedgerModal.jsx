@@ -16,7 +16,8 @@ import { useTableStyles } from '../../components/dataTableStyle';
 
 const LedgerModal = ({ setdisable, isledupdate, setisledupdate }) => {
   const dispatch = useDispatch();
-  const useralldetail = useSelector((state) => state.userexplist);
+  const userName = useSelector((state) => state.userexplist?.user?.name);
+  const ledgerlist = useSelector((state) => state.userexplist?.ledgerlist);
   const { userdatacall } = useUserApi();
 
   const [isupda, setinsupdat] = useState(false);
@@ -215,7 +216,7 @@ const LedgerModal = ({ setdisable, isledupdate, setisledupdate }) => {
 
         {/* Header */}
         <h2 className="w-full text-center h-[40px] leading-[40px] font-bold text-2xl text-[aliceblue] capitalize bg-[var(--maincolor)] max-sm:text-[20px]">
-          Hi, {useralldetail?.user?.name}
+          Hi, {userName}
         </h2>
 
         {/* Content Section */}
@@ -268,7 +269,7 @@ const LedgerModal = ({ setdisable, isledupdate, setisledupdate }) => {
 
             <DataTable
               columns={columns}
-              data={useralldetail?.ledgerlist || []}
+              data={ledgerlist || []}
               customStyles={customStyles}
               fixedHeader
               fixedHeaderScrollHeight="100%"

@@ -32,4 +32,6 @@ const contactSchema = new mongoose.Schema({
   }
 });
 
+contactSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('Contact', contactSchema);

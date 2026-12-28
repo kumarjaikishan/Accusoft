@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Menu, Leaf, User, Palette, Check, ChevronDown, Layers } from 'lucide-react';
+import { Menu, Leaf, User, Palette, Check, ChevronDown, Layers, Download } from 'lucide-react';
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { setnarrow } from "../../store/login";
 import { toggleTheme, setMainColor, setUiStyle } from "../../store/themeSlice";
 import Breadcrumbs from "../Breadcrumb";
 import NeuThemeToggle from "../common/NeuThemeToggle";
+import { usePwaInstall } from "../../utils/usePwaInstall";
 
 const Navbar = () => {
   const dispatch = useDispatch();
@@ -15,6 +16,7 @@ const Navbar = () => {
   const log = useSelector((state) => state.login);
   const useralldetail = useSelector((state) => state.userexplist);
   const { mode, mainColor, uiStyle = "classic" } = useSelector((state) => state.theme);
+  const { canInstall, promptInstall } = usePwaInstall();
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -175,6 +177,20 @@ const Navbar = () => {
                   >
                     <User size={13} /> Edit Profile Photo
                   </NavLink>
+
+                  {canInstall && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setIsProfileOpen(false);
+                        await promptInstall();
+                      }}
+                      className="mt-2 w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-xl text-white text-xs font-semibold hover:opacity-90 transition cursor-pointer"
+                      style={{ backgroundColor: mainColor }}
+                    >
+                      <Download size={13} /> Install App
+                    </button>
+                  )}
                 </div>
 
                 {/* Appearance / UI Look Switcher */}

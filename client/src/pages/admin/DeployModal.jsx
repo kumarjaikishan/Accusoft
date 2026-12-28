@@ -82,15 +82,15 @@ const DEPLOY_PROJECTS = [
     icon: Flame,
     color: "rose"
   },
-  // {
-  //   key: "studynotes",
-  //   name: "StudyNotes",
-  //   desc: "Student Education & Notes Hub",
-  //   path: "/var/www/studynotes",
-  //   script: "studynotes.sh",
-  //   icon: GraduationCap,
-  //   color: "blue"
-  // },
+  {
+    key: "battlefiesta",
+    name: "Battlefiesta",
+    desc: "esport",
+    path: "/var/www/battlefiesta",
+    script: "battlefiesta.sh",
+    icon: GraduationCap,
+    color: "blue"
+  },
   {
     key: "portfolio",
     name: "Portfolio",

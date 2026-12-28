@@ -11,6 +11,9 @@ import store from './store/store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { persistStore } from 'redux-persist';
 import { Toaster } from 'sonner';
+import { registerServiceWorker } from './utils/registerSW';
+
+registerServiceWorker();
 
 const hasSeenSplash = () => {
   try {

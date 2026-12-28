@@ -31,10 +31,11 @@ export const TextInput = forwardRef(({
 
   const baseInputStyles = `
     w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl font-medium
-    bg-slate-50/90 dark:bg-slate-800/80
+    bg-white dark:bg-slate-800/95
     text-slate-800 dark:text-slate-100
-    border border-slate-200 dark:border-slate-700/80
-    hover:border-slate-300 dark:hover:border-slate-600
+    border border-slate-300/85 dark:border-slate-700
+    shadow-[0_1px_2px_rgba(15,23,42,0.04)]
+    hover:border-slate-400/80 dark:hover:border-slate-600
     focus:bg-white dark:focus:bg-slate-800 focus:border-(--accent-border) focus:ring-2 focus:ring-(--accent-ring)
     placeholder:text-slate-400 dark:placeholder:text-slate-500
     disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed

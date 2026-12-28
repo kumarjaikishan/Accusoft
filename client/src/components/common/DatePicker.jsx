@@ -235,10 +235,11 @@ export const DatePicker = forwardRef(({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         className={`
           w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl font-medium
-          bg-slate-50/90 dark:bg-slate-800/80
+          bg-white dark:bg-slate-800/95
           text-slate-800 dark:text-slate-100
-          border border-slate-200 dark:border-slate-700/80
-          hover:border-slate-300 dark:hover:border-slate-600
+          border border-slate-300/85 dark:border-slate-700
+          shadow-[0_1px_2px_rgba(15,23,42,0.04)]
+          hover:border-slate-400/80 dark:hover:border-slate-600
           cursor-pointer select-none flex items-center justify-between gap-2
           transition-all duration-150 outline-none
           ${isOpen ? 'bg-white dark:bg-slate-800 border-(--accent-border) ring-2 ring-(--accent-ring)' : ''}

@@ -362,8 +362,8 @@ const Sidebar = () => {
                 {log.islogin ? (
                     <button
                         onClick={logoutHandler}
-                        className={`w-full flex cursor-pointer items-center ${log.narrow ? 'justify-center px-0' : 'px-3'} py-2.5 rounded-xl 
-            bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-all duration-200 text-[13.5px] font-bold`}
+                        className={`neu-logout-btn w-full flex cursor-pointer items-center ${log.narrow ? 'justify-center px-0' : 'px-3'} py-2.5 rounded-xl 
+            bg-transparent border border-transparent text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-200/70 dark:hover:border-rose-900/50 active:scale-[0.98] transition-all duration-150 text-[13.5px] font-semibold`}
                     >
                         <span className="min-w-5 flex justify-center"><LogOut size={18} /></span>
                         <span className={`whitespace-nowrap overflow-hidden transition-all duration-300 ${log.narrow ? "max-w-0 opacity-0" : "max-w-50 opacity-100 ml-3"}`}>Logout</span>

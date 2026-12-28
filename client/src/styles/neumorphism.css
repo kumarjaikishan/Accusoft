@@ -146,6 +146,27 @@
   box-shadow: var(--neu-inset) !important;
 }
 
+/* Sidebar Logout button: blend into neumorphic surface (embossed default, debossed hover) */
+.ui-neumorphic .App > div.fixed .neu-logout-btn {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-raised-sm) !important;
+  color: #e11d48 !important;
+  border-color: transparent !important;
+}
+
+.dark.ui-neumorphic .App > div.fixed .neu-logout-btn {
+  color: #fb7185 !important;
+}
+
+.ui-neumorphic .App > div.fixed .neu-logout-btn:hover {
+  background-color: var(--neu-surface) !important;
+  box-shadow: var(--neu-inset-sm) !important;
+}
+
+.ui-neumorphic .App > div.fixed .neu-logout-btn:active {
+  box-shadow: var(--neu-inset) !important;
+}
+
 /* ---------- Elevated Cards & Panels (including opacity variants) ---------- */
 .ui-neumorphic main div.bg-white:not(.neu-checkbox),
 .ui-neumorphic main div.bg-white\/95:not(.neu-checkbox),

@@ -43,7 +43,7 @@ const LedgerCardView = ({ ledgers, onCardClick, onQuickEntry, onEdit, onDelete }
                                         {led.transactionCount || 0} Transactions
                                     </p>
                                     {led.linkedExpenseLedger?.ledger && (
-                                        <span className="inline-flex items-center gap-1 text-[10.5px] text-indigo-600 dark:text-indigo-400 font-semibold truncate">
+                                        <span className="inline-flex items-center gap-1 text-[10.5px] text-(--accent-text) font-semibold truncate">
                                             <Link2 size={10} className="shrink-0" /> {led.linkedExpenseLedger.ledger}
                                         </span>
                                     )}

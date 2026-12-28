@@ -100,7 +100,7 @@ const VoucherDetail = () => {
           <button
             onClick={() => navigate("/data_analysis")}
             aria-label="Back to Analysis"
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 border border-slate-200/60 dark:border-slate-700/60 transition cursor-pointer shrink-0"
+            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-(--accent-soft) text-slate-600 dark:text-slate-300 hover:text-(--accent-text) border border-slate-200/60 dark:border-slate-700/60 transition cursor-pointer shrink-0"
             title="Back to Monthly Analysis"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -131,7 +131,7 @@ const VoucherDetail = () => {
                 `${ledgerName || "all-ledger"}-${displayMonth}-${year}-record`
               )
             }
-            className="w-full sm:w-auto h-8 px-3 flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm text-xs font-bold transition cursor-pointer"
+            className="w-full sm:w-auto h-8 px-3 flex items-center justify-center gap-1.5 bg-(--accent) hover:opacity-90 text-white rounded-xl shadow-sm text-xs font-bold transition cursor-pointer"
           >
             <Download size={13} /> Export CSV
           </button>

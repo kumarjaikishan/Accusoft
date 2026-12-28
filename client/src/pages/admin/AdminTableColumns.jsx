@@ -120,7 +120,7 @@ const getDesktopColumns = ({ setForm, setModal, deleteUser }) => [
             setModal(true);
           }}
           title="Edit User"
-          className="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white transition-all cursor-pointer"
+          className="p-1.5 rounded-lg bg-(--accent-soft) text-(--accent-text) hover:bg-(--accent) hover:text-white transition-all cursor-pointer"
         >
           <Pencil className="w-3.5 h-3.5" />
         </button>
@@ -207,7 +207,7 @@ const getMobileColumns = ({ setForm, setModal, deleteUser }) => [
             setForm(row);
             setModal(true);
           }}
-          className="p-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400"
+          className="p-1 rounded-lg bg-(--accent-soft) text-(--accent-text)"
         >
           <Pencil className="w-3 h-3" />
         </button>

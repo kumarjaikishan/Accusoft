@@ -75,12 +75,12 @@ const TipSender = () => {
             <div className="w-full max-w-md bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm backdrop-blur-xl space-y-5">
                 {/* Header */}
                 <div className="flex items-center gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                    <div className="p-2.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/50">
+                    <div className="p-2.5 rounded-2xl bg-(--accent-soft) text-(--accent-text) border border-(--accent-border)">
                         <Banknote className="w-5 h-5" />
                     </div>
                     <div>
                         <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-(--accent-soft) text-(--accent-text)">
                                 Live Overlay
                             </span>
                         </div>
@@ -106,7 +106,7 @@ const TipSender = () => {
                             placeholder="e.g. Kishan"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-indigo-500"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border)"
                         />
                     </div>
 
@@ -121,7 +121,7 @@ const TipSender = () => {
                             placeholder="15"
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-indigo-500 font-mono"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border) font-mono"
                         />
                     </div>
 
@@ -134,14 +134,14 @@ const TipSender = () => {
                             placeholder="e.g. Keep up the great work!"
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-indigo-500"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs sm:text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border)"
                         />
                     </div>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-indigo-600/25 transition cursor-pointer disabled:opacity-50 mt-2"
+                        className="w-full flex items-center justify-center gap-2 bg-(--accent) hover:opacity-90 text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer disabled:opacity-50 mt-2"
                     >
                         <Send size={14} /> {loading ? "Dispatching Alert..." : "Send Live Tip"}
                     </button>

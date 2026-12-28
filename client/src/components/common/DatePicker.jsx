@@ -221,16 +221,11 @@ export const DatePicker = forwardRef(({
       {label && (
         <label
           htmlFor={id || name}
-          className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none flex items-center justify-between"
+          className="text-xs font-semibold text-slate-700 dark:text-slate-300 select-none flex items-center"
         >
           <span>
             {label} {required && <span className="text-rose-500">*</span>}
           </span>
-          {selectedDate && (
-            <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-normal">
-              {selectedDate.format('YYYY-MM-DD')}
-            </span>
-          )}
         </label>
       )}
 
@@ -240,20 +235,20 @@ export const DatePicker = forwardRef(({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         className={`
           w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl font-medium
-          bg-white dark:bg-slate-800/90
+          bg-slate-50/90 dark:bg-slate-800/80
           text-slate-800 dark:text-slate-100
-          border border-slate-200 dark:border-slate-700
+          border border-slate-200 dark:border-slate-700/80
           hover:border-slate-300 dark:hover:border-slate-600
           cursor-pointer select-none flex items-center justify-between gap-2
           transition-all duration-150 outline-none
-          ${isOpen ? 'border-(--maincolor,#6366f1) ring-2 ring-(--maincolor,#6366f1)/20' : ''}
+          ${isOpen ? 'bg-white dark:bg-slate-800 border-(--accent-border) ring-2 ring-(--accent-ring)' : ''}
           ${error ? 'border-rose-500! ring-rose-500/20!' : ''}
           ${disabled ? 'opacity-50 bg-slate-100 dark:bg-slate-800/50 cursor-not-allowed' : ''}
           ${className}
         `}
       >
         <div className="flex items-center gap-2.5 flex-1 min-w-0">
-          <CalendarIcon size={16} className="text-(--maincolor,#6366f1) shrink-0" />
+          <CalendarIcon size={16} className="text-(--accent-text) shrink-0" />
           {displayFormattedDate ? (
             <span className="truncate font-semibold text-slate-800 dark:text-slate-100">
               {displayFormattedDate}

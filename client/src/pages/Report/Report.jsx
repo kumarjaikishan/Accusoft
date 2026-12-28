@@ -202,28 +202,28 @@ const Report = () => {
                         <button
                             type="button"
                             onClick={() => setPresetRange("thisMonth")}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 text-xs font-medium transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-(--accent-soft) dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-(--accent-text) text-xs font-medium transition cursor-pointer"
                         >
                             This Month
                         </button>
                         <button
                             type="button"
                             onClick={() => setPresetRange("last30Days")}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 text-xs font-medium transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-(--accent-soft) dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-(--accent-text) text-xs font-medium transition cursor-pointer"
                         >
                             Last 30 Days
                         </button>
                         <button
                             type="button"
                             onClick={() => setPresetRange("last90Days")}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 text-xs font-medium transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-(--accent-soft) dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-(--accent-text) text-xs font-medium transition cursor-pointer"
                         >
                             Last Quarter
                         </button>
                         <button
                             type="button"
                             onClick={() => setPresetRange("thisYear")}
-                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 text-xs font-medium transition cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-(--accent-soft) dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-(--accent-text) text-xs font-medium transition cursor-pointer"
                         >
                             This Year
                         </button>
@@ -244,7 +244,7 @@ const Report = () => {
                                     `${user?.name || 'Expense'}-Report`
                                 )
                             }
-                            className="h-8 px-3 flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm text-xs font-bold transition cursor-pointer"
+                            className="h-8 px-3 flex items-center justify-center gap-1.5 bg-(--accent) hover:opacity-90 text-white rounded-xl shadow-sm text-xs font-bold transition cursor-pointer"
                         >
                             <Download size={13} /> Export CSV
                         </button>

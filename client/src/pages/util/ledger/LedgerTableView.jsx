@@ -47,7 +47,7 @@ const LedgerTableView = ({ ledgers, onRowClick, onEdit, onDelete }) => {
                                 {row.name}
                             </span>
                             {linkedName && (
-                                <span className="inline-flex items-center gap-1 text-[10.5px] text-indigo-600 dark:text-indigo-400 font-semibold truncate">
+                                <span className="inline-flex items-center gap-1 text-[10.5px] text-(--accent-text) font-semibold truncate">
                                     <Link2 size={10} className="shrink-0" /> Linked: {linkedName}
                                 </span>
                             )}

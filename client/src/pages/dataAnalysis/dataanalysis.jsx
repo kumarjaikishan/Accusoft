@@ -157,7 +157,7 @@ const Datanalysis = () => {
           {/* Title & Description */}
           <div>
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-indigo-600 rounded-xl text-white shadow-md shadow-indigo-500/20">
+              <div className="p-1.5 bg-(--accent) rounded-xl text-white shadow-sm">
                 <PieIcon className="w-4 h-4" />
               </div>
               <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-800 dark:text-slate-100">
@@ -166,7 +166,7 @@ const Datanalysis = () => {
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Spending distribution & budget analytics for{" "}
-              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+              <span className="font-semibold text-(--accent-text)">
                 {monname[inp.month]} {inp.year}
               </span>
             </p>
@@ -202,7 +202,7 @@ const Datanalysis = () => {
               onClick={() => setshowbudget(!showbudget)}
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all shadow-sm cursor-pointer border ${
                 showbudget
-                  ? "bg-indigo-600 text-white border-indigo-600 shadow-indigo-500/20"
+                  ? "bg-(--accent) text-white border-(--accent)"
                   : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-700/50"
               }`}
             >
@@ -219,7 +219,7 @@ const Datanalysis = () => {
 
       {/* ---------- HELPER HINT ---------- */}
       <div className="flex items-center gap-1.5 px-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
-        <MousePointerClick className="w-3.5 h-3.5 text-indigo-500/80" />
+        <MousePointerClick className="w-3.5 h-3.5 text-(--accent-text)" />
         <span>Tap any card below to view detailed breakdown & transactions</span>
       </div>
 
@@ -260,7 +260,7 @@ const Datanalysis = () => {
               <div
                 key={ledgerId}
                 onClick={() => detail(ledgerId)}
-                className="group relative overflow-hidden rounded-2xl p-3.5 transition-all duration-150 cursor-pointer border bg-white/95 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-md hover:border-indigo-500/40 dark:hover:border-indigo-500/40 hover:-translate-y-0.5 text-slate-700 dark:text-slate-200"
+                className="group relative overflow-hidden rounded-2xl p-3.5 transition-all duration-150 cursor-pointer border bg-white/95 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:shadow-md hover:border-(--accent-border) hover:-translate-y-0.5 text-slate-700 dark:text-slate-200"
               >
                 {/* Top Section: Title & Prominent Circular Gauge */}
                 <div className="flex items-center justify-between gap-2">
@@ -280,7 +280,9 @@ const Datanalysis = () => {
                     <div
                       className="absolute inset-0 rounded-full"
                       style={{
-                        background: `conic-gradient(#6366f1 ${
+                        background: `conic-gradient(${
+                          mode === "dark" ? "#38bdf8" : "var(--maincolor, #334155)"
+                        } ${
                           spendPercentage * 3.6
                         }deg, ${
                           mode === "dark" ? "#1e293b" : "#e2e8f0"
@@ -344,7 +346,7 @@ const Datanalysis = () => {
                     ) : (
                       <div className="text-[10px] text-slate-400 dark:text-slate-500 flex items-center justify-between">
                         <span>No budget set</span>
-                        <span className="text-[9.5px] text-indigo-500 dark:text-indigo-400">
+                        <span className="text-[9.5px] text-(--accent-text)">
                           Set in Expenses
                         </span>
                       </div>

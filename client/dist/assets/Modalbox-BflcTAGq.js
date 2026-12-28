@@ -1,0 +1,5 @@
+import{n as o}from"./rolldown-runtime-Dik6OG8R.js";import{d as l}from"./redux-BrBrJqIr.js";import{t as m}from"./vendor-sB1f6NYl.js";import{un as s}from"./ui-zjvWzUGY.js";var c=o(l(),1),u=o(s(),1),e=m(),_=({open:t,onClose:i,children:n,shadow:a=!0})=>((0,c.useEffect)(()=>{if(t){const d=window.innerWidth-document.documentElement.clientWidth;return document.body.style.overflowY="hidden",document.body.style.paddingRight=`${d}px`,()=>{setTimeout(()=>{document.body.style.overflowY="scroll",document.body.style.paddingRight="0px"},100)}}},[t]),t?(0,u.createPortal)((0,e.jsx)("div",{onClick:i,className:`\r
+        fixed inset-0 z-1000 \r
+        bg-black/50 backdrop-blur-[5px]\r
+        flex items-center justify-center animate-in fade-in duration-200\r
+      `,children:(0,e.jsx)("div",{onClick:r=>r.stopPropagation(),className:"relative bg-transparent rounded-[20px] modalboxe transition-all animate-in zoom-in-95 fade-in duration-200",style:a?{boxShadow:"0 20px 45px rgba(15, 23, 42, 0.32)"}:void 0,children:n})}),document.body):null);export{_ as t};

@@ -368,7 +368,7 @@ const Expense = () => {
                   setExpenseInput(init);
                   setIsModalOpen(true);
                 }}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-white dark:bg-indigo-600 text-(--maincolor) dark:text-white rounded-lg shadow-sm hover:bg-slate-100 dark:hover:bg-indigo-500 cursor-pointer transition-colors font-bold text-xs sm:text-sm whitespace-nowrap"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 py-2 bg-white dark:bg-(--accent) text-(--maincolor) dark:text-white rounded-lg shadow-sm hover:bg-slate-100 dark:hover:opacity-90 cursor-pointer transition-colors font-bold text-xs sm:text-sm whitespace-nowrap"
               >
                 <SquarePlus size={18} className="sm:w-5 sm:h-5" />
                 <span className="hidden sm:inline">Add Expense</span>
@@ -389,9 +389,9 @@ const Expense = () => {
           {/* Data Table */}
           <div className="bg-surface rounded-b-xl shadow-md border border-border-subtle overflow-hidden overflow-x-auto relative">
             {tableLoading && rows.length > 0 && (
-              <div className="absolute top-0 left-0 right-0 h-0.75 bg-indigo-100 dark:bg-indigo-950/50 overflow-hidden z-30 pointer-events-none">
+              <div className="absolute top-0 left-0 right-0 h-0.75 bg-(--accent-soft) overflow-hidden z-30 pointer-events-none">
                 <div
-                  className="h-full bg-linear-to-r from-indigo-500 via-sky-400 to-indigo-600 rounded-r-full shadow-[0_0_8px_rgba(99,102,241,0.8)]"
+                  className="h-full bg-(--accent) rounded-r-full"
                   style={{
                     animation: 'tableTopProgress 1.2s ease-in-out infinite'
                   }}
@@ -432,7 +432,7 @@ const Expense = () => {
                     {searchInput ? (
                       <>
                         <div className="relative mb-3.5">
-                          <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-xs">
+                          <div className="w-14 h-14 rounded-2xl bg-(--accent-soft) border border-(--accent-border) flex items-center justify-center text-(--accent-text) shadow-xs">
                             <SearchX size={26} strokeWidth={2.2} />
                           </div>
                           <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-700/60 text-[10px] font-black flex items-center justify-center">
@@ -456,7 +456,7 @@ const Expense = () => {
                           <button
                             type="button"
                             onClick={() => setdisable(true)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-all shadow-xs cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-(--accent) hover:opacity-90 transition-all shadow-xs cursor-pointer"
                           >
                             <SquarePlus size={14} /> Add Expense
                           </button>
@@ -476,7 +476,7 @@ const Expense = () => {
                         <button
                           type="button"
                           onClick={() => setdisable(true)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition-all shadow-xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-(--accent) hover:opacity-90 transition-all shadow-xs cursor-pointer"
                         >
                           <SquarePlus size={14} /> Add First Expense
                         </button>

@@ -37,8 +37,8 @@ const Modalbox = ({ open, onClose, children, shadow = true }) => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative bg-surface rounded-[15px] modalboxe transition-all animate-in zoom-in-95 fade-in duration-200"
-        style={shadow ? { boxShadow: "0 10px 20px rgba(0,0,0,0.4)" } : undefined}
+        className="relative bg-transparent rounded-[20px] modalboxe transition-all animate-in zoom-in-95 fade-in duration-200"
+        style={shadow ? { boxShadow: "0 20px 45px rgba(15, 23, 42, 0.32)" } : undefined}
       >
         {children}
       </div>

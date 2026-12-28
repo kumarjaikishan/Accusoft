@@ -91,7 +91,7 @@ const AdminContacts = () => {
       <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm backdrop-blur-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/50">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-(--accent-soft) text-(--accent-text) border border-(--accent-border)">
               Admin Portal
             </span>
             {unreadCount > 0 && (
@@ -101,7 +101,7 @@ const AdminContacts = () => {
             )}
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-800 dark:text-slate-100 mt-0.5 flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-indigo-600" />
+            <MessageSquare className="w-5 h-5 text-(--accent-text)" />
             User Inquiries & Messages
           </h1>
           <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
@@ -127,7 +127,7 @@ const AdminContacts = () => {
             placeholder="Search inquiries..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-100 focus:outline-indigo-500 shadow-xs"
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border) shadow-xs"
           />
         </div>
 
@@ -169,7 +169,7 @@ const AdminContacts = () => {
                 }}
                 className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
                   selectedMessage?._id === item._id
-                    ? "bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-500/50 shadow-sm"
+                    ? "bg-(--accent-soft) border-(--accent-border) shadow-sm"
                     : "bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
                 }`}
               >
@@ -192,7 +192,7 @@ const AdminContacts = () => {
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 truncate mt-0.5">
+                    <p className="text-xs font-semibold text-(--accent-text) truncate mt-0.5">
                       {item.subject}
                     </p>
 
@@ -260,7 +260,7 @@ const AdminContacts = () => {
                     <span className="font-semibold text-slate-400">Email:</span>{" "}
                     <a
                       href={`mailto:${selectedMessage.email}`}
-                      className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
+                      className="text-(--accent-text) font-bold hover:underline"
                     >
                       {selectedMessage.email}
                     </a>
@@ -280,7 +280,7 @@ const AdminContacts = () => {
                 href={`mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(
                   selectedMessage.subject
                 )}`}
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-(--accent) hover:opacity-90 text-white text-xs font-bold transition shadow-sm"
               >
                 <Mail size={13} /> Reply via Email
               </a>

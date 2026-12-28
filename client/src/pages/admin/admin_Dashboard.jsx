@@ -216,7 +216,7 @@ const AdminPanel = () => {
                                 placeholder="Search by name, email, phone..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
+                                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border) transition-all font-medium"
                             />
                         </div>
 
@@ -232,7 +232,7 @@ const AdminPanel = () => {
                         <button
                             onClick={() => setDeployModal(true)}
                             title="Deploy updates on Oracle VPS"
-                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-xs font-bold shadow-sm shadow-indigo-500/20 transition cursor-pointer shrink-0"
+                            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-(--accent) hover:opacity-90 active:scale-[0.98] text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
                         >
                             <Rocket className="w-3.5 h-3.5" />
                             <span className="hidden sm:inline">Deploy Server</span>

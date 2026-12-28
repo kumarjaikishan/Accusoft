@@ -135,8 +135,8 @@ const QuickEntryModal = ({ isOpen, onClose, onSubmit, activeLedger, entryData, s
 
                     {/* Auto-Sync Banner for Debit payments */}
                     {entryData.type === 'DEBIT' && activeLedger?.linkedExpenseLedger && (
-                        <div className="w-full px-3 py-2 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs flex items-center gap-2 animate-fade-in">
-                            <Link2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                        <div className="w-full px-3 py-2 rounded-xl bg-(--accent-soft) border border-(--accent-border) text-(--accent-text) text-xs flex items-center gap-2 animate-fade-in">
+                            <Link2 className="w-3.5 h-3.5 text-(--accent-text) shrink-0" />
                             <span className="text-[11px] leading-tight">
                                 <strong>Auto-Sync:</strong> This debit will automatically be logged as an expense in <strong>{activeLedger.linkedExpenseLedger?.ledger || activeLedger.linkedExpenseLedger}</strong>.
                             </span>

@@ -17,8 +17,8 @@ const StatementHeader = ({ ledger, entriesCount, onBack, onAddEntry, onExportCSV
                             {ledger?.name || 'Ledger Detail'}
                         </h1>
                         {ledger?.linkedExpenseLedger?.ledger && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-2.5 py-0.5 rounded-full shadow-2xs">
-                                <Link2 size={11} className="text-indigo-500 shrink-0" /> Linked: {ledger.linkedExpenseLedger.ledger}
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-(--accent-text) bg-(--accent-soft) border border-(--accent-border) px-2.5 py-0.5 rounded-full shadow-2xs">
+                                <Link2 size={11} className="text-(--accent-text) shrink-0" /> Linked: {ledger.linkedExpenseLedger.ledger}
                             </span>
                         )}
                     </div>

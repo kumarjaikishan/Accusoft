@@ -49,7 +49,7 @@ const LedgerFilterBar = ({
                             onClick={() => setViewMode('card')}
                             className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                                 viewMode === 'card'
-                                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                                    ? 'bg-white dark:bg-slate-900 text-(--accent-text) shadow-xs'
                                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                             }`}
                         >
@@ -60,7 +60,7 @@ const LedgerFilterBar = ({
                             onClick={() => setViewMode('table')}
                             className={`flex items-center gap-1.5 px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                                 viewMode === 'table'
-                                    ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                                    ? 'bg-white dark:bg-slate-900 text-(--accent-text) shadow-xs'
                                     : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                             }`}
                         >

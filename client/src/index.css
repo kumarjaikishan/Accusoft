@@ -10,6 +10,13 @@
   --theme-surface: #f8fafc;
   --theme-content: #334155;
   --theme-border: #e2e8f0;
+
+  /* Dynamic Brand Accent Tokens (always follow user-chosen --maincolor) */
+  --accent: var(--maincolor, #334155);
+  --accent-soft: color-mix(in srgb, var(--maincolor, #334155) 11%, transparent);
+  --accent-border: color-mix(in srgb, var(--maincolor, #334155) 30%, transparent);
+  --accent-text: var(--maincolor, #334155);
+  --accent-ring: color-mix(in srgb, var(--maincolor, #334155) 35%, transparent);
 }
 
 .dark {
@@ -18,6 +25,13 @@
   --theme-surface: #1e293b;
   --theme-content: #f8fafc;
   --theme-border: #334155;
+
+  /* Lightened accent text/border so even dark chosen colors stay crisp in dark mode */
+  --accent: var(--maincolor, #334155);
+  --accent-soft: color-mix(in srgb, var(--maincolor, #334155) 28%, transparent);
+  --accent-border: color-mix(in srgb, var(--maincolor, #334155) 55%, #94a3b8);
+  --accent-text: color-mix(in srgb, var(--maincolor, #334155) 38%, #e2e8f0);
+  --accent-ring: color-mix(in srgb, var(--maincolor, #334155) 45%, #64748b);
 }
 
 @theme {

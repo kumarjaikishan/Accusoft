@@ -166,7 +166,7 @@ const Home = () => {
                   {isLoading ? (
                     <span className="inline-block h-3 w-14 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
                   ) : (
-                    <span className="font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
+                    <span className="font-extrabold text-(--accent-text) font-mono">
                       ₹ {fmt(item.avg)}
                     </span>
                   )}
@@ -349,7 +349,7 @@ const Home = () => {
         {/* RECENT SPEND FEED */}
         <div className="bg-white dark:bg-slate-900 shadow-sm dark:shadow-none border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 overflow-hidden animate-fade-in-up delay-300">
           <div className="flex items-center gap-2 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800/80">
-            <div className="p-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+            <div className="p-1.5 rounded-xl bg-(--accent-soft) text-(--accent-text)">
               <Clock className="w-4 h-4" />
             </div>
             <h3 className="font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100">
@@ -400,8 +400,8 @@ const Home = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-10 text-slate-400 dark:text-slate-500 animate-fade-in">
-              <div className="flex items-center justify-center w-10 h-10 mb-2 rounded-full bg-indigo-50 dark:bg-indigo-950/40">
-                <Clock className="w-5 h-5 text-indigo-500" />
+              <div className="flex items-center justify-center w-10 h-10 mb-2 rounded-full bg-(--accent-soft)">
+                <Clock className="w-5 h-5 text-(--accent-text)" />
               </div>
               <p className="text-xs font-semibold">
                 No recent transactions

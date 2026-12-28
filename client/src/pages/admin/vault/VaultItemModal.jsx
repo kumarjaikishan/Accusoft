@@ -138,7 +138,7 @@ const VaultItemModal = ({
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                        <div className="p-2 rounded-xl bg-(--accent-soft) text-(--accent-text)">
                             <ShieldCheck className="w-5 h-5" />
                         </div>
                         <div>
@@ -188,7 +188,7 @@ const VaultItemModal = ({
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 placeholder="e.g., Google Account, Bank Login, AWS"
-                                className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 text-slate-800 dark:text-slate-100 placeholder-slate-400"
+                                className="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border) text-slate-800 dark:text-slate-100 placeholder-slate-400"
                             />
                         </div>
                     </div>
@@ -205,7 +205,7 @@ const VaultItemModal = ({
                                     value={idLabel}
                                     onChange={(e) => setIdLabel(e.target.value)}
                                     placeholder="Field Name (e.g., ID / Email)"
-                                    className="w-full px-2.5 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                    className="w-full px-2.5 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-(--accent-ring)"
                                 />
                             </div>
                             <div className="relative flex-1 flex items-center">
@@ -221,7 +221,7 @@ const VaultItemModal = ({
                                     value={idField}
                                     onChange={(e) => setIdField(e.target.value)}
                                     placeholder="Value (e.g. username, user@email.com)"
-                                    className="w-full pl-9 pr-11 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 text-slate-800 dark:text-slate-100 placeholder-slate-400"
+                                    className="w-full pl-9 pr-11 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-(--accent-ring) text-slate-800 dark:text-slate-100 placeholder-slate-400"
                                 />
                                 {idField && (
                                     <button
@@ -247,7 +247,7 @@ const VaultItemModal = ({
                             value={idDesc}
                             onChange={(e) => setIdDesc(e.target.value)}
                             placeholder="Optional description/notes for this field (e.g. Primary admin email)"
-                            className="w-full px-3 py-1.5 text-[11px] bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                            className="w-full px-3 py-1.5 text-[11px] bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-(--accent-ring)"
                         />
                     </div>
 
@@ -263,7 +263,7 @@ const VaultItemModal = ({
                                     value={passwordLabel}
                                     onChange={(e) => setPasswordLabel(e.target.value)}
                                     placeholder="Field Name (e.g., Password / Secret)"
-                                    className="w-full px-2.5 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                    className="w-full px-2.5 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-(--accent-ring)"
                                 />
                             </div>
                             <div className="relative flex-1 flex items-center">
@@ -279,7 +279,7 @@ const VaultItemModal = ({
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Value (Case-Sensitive password)"
-                                    className="w-full pl-9 pr-16 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 text-slate-800 dark:text-slate-100 placeholder-slate-400"
+                                    className="w-full pl-9 pr-16 py-2 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-(--accent-ring) text-slate-800 dark:text-slate-100 placeholder-slate-400"
                                 />
                                 <div className="absolute right-1.5 flex items-center gap-0.5">
                                     <button
@@ -315,7 +315,7 @@ const VaultItemModal = ({
                             value={passwordDesc}
                             onChange={(e) => setPasswordDesc(e.target.value)}
                             placeholder="Optional description/notes for this field (e.g. Master key / 90-day expiry)"
-                            className="w-full px-3 py-1.5 text-[11px] bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                            className="w-full px-3 py-1.5 text-[11px] bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-(--accent-ring)"
                         />
                     </div>
 
@@ -328,7 +328,7 @@ const VaultItemModal = ({
                             <button
                                 type="button"
                                 onClick={handleAddCustomField}
-                                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 transition-colors cursor-pointer"
+                                className="text-xs font-semibold text-(--accent-text) hover:opacity-80 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-(--accent-soft) border border-(--accent-border) transition-colors cursor-pointer"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 Add Field
@@ -351,7 +351,7 @@ const VaultItemModal = ({
                                                 value={field.label}
                                                 onChange={(e) => handleUpdateCustomField(idx, 'label', e.target.value)}
                                                 placeholder="Field Name (e.g. PIN, Secret, Account ID)"
-                                                className="w-full sm:w-2/5 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                                className="w-full sm:w-2/5 px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-(--accent-ring)"
                                             />
                                             <div className="flex items-center gap-1.5 flex-1">
                                                 <div className="relative flex-1 flex items-center">
@@ -364,7 +364,7 @@ const VaultItemModal = ({
                                                         value={field.value}
                                                         onChange={(e) => handleUpdateCustomField(idx, 'value', e.target.value)}
                                                         placeholder="Value"
-                                                        className="w-full pl-2.5 pr-8 py-1.5 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                                        className="w-full pl-2.5 pr-8 py-1.5 text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-(--accent-ring)"
                                                     />
                                                     {field.value && (
                                                         <button
@@ -399,7 +399,7 @@ const VaultItemModal = ({
                                             value={field.description || ''}
                                             onChange={(e) => handleUpdateCustomField(idx, 'description', e.target.value)}
                                             placeholder="Optional description/notes for this custom field"
-                                            className="w-full px-3 py-1.5 text-[11px] bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500/30"
+                                            className="w-full px-3 py-1.5 text-[11px] bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-lg text-slate-600 dark:text-slate-300 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-(--accent-ring)"
                                         />
                                     </div>
                                 ))}
@@ -424,7 +424,7 @@ const VaultItemModal = ({
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 placeholder="Security questions, recovery codes, or general notes..."
-                                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 text-slate-800 dark:text-slate-100 placeholder-slate-400 resize-none"
+                                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-(--accent-ring) focus:border-(--accent-border) text-slate-800 dark:text-slate-100 placeholder-slate-400 resize-none"
                             />
                         </div>
                     </div>
@@ -441,7 +441,7 @@ const VaultItemModal = ({
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/20 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                            className="px-5 py-2 text-xs font-semibold text-white bg-(--accent) hover:opacity-90 rounded-xl shadow-md shadow-black/15 transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
                         >
                             <ShieldCheck className="w-4 h-4" />
                             {isSubmitting ? "Encrypting..." : editingItem ? "Save Changes" : "Save Credential"}

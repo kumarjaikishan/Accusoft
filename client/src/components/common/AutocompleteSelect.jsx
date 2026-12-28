@@ -101,7 +101,7 @@ export const AutocompleteSelect = forwardRef(({
             {label} {required && <span className="text-rose-500">*</span>}
           </span>
           {isOpen && (
-            <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-normal">
+            <span className="text-[10px] text-(--accent-text) font-normal">
               {filteredOptions.length} matching
             </span>
           )}
@@ -135,11 +135,11 @@ export const AutocompleteSelect = forwardRef(({
           }}
           className={`
             w-full px-3.5 py-2.5 pr-14 text-xs sm:text-sm rounded-xl font-medium
-            bg-white dark:bg-slate-800/90
+            bg-slate-50/90 dark:bg-slate-800/80
             text-slate-800 dark:text-slate-100
-            border border-slate-200 dark:border-slate-700
+            border border-slate-200 dark:border-slate-700/80
             hover:border-slate-300 dark:hover:border-slate-600
-            focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/20
+            focus:bg-white dark:focus:bg-slate-800 focus:border-(--accent-border) focus:ring-2 focus:ring-(--accent-ring)
             placeholder:text-slate-400 dark:placeholder:text-slate-500
             disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-slate-800/50 disabled:cursor-not-allowed
             transition-all duration-150 outline-none
@@ -188,13 +188,13 @@ export const AutocompleteSelect = forwardRef(({
                   className={`
                     px-3.5 py-2 text-xs sm:text-sm font-medium flex items-center justify-between cursor-pointer transition-colors
                     ${isSelected
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-bold'
+                      ? 'bg-(--accent-soft) text-(--accent-text) font-bold'
                       : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'
                     }
                   `}
                 >
                   <span className="capitalize">{optLabel}</span>
-                  {isSelected && <Check size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />}
+                  {isSelected && <Check size={14} className="text-(--accent-text) shrink-0" />}
                 </div>
               );
             })

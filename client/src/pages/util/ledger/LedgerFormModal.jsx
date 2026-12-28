@@ -61,8 +61,8 @@ const LedgerFormModal = ({
 
                 {/* Auto-Sync Informational Banner */}
                 {formData.linkedExpenseLedger && (
-                    <div className="w-full p-3 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs flex items-start gap-2.5 transition-all animate-fade-in">
-                        <Link2 className="w-4 h-4 shrink-0 mt-0.5 text-indigo-600 dark:text-indigo-400" />
+                    <div className="w-full p-3 rounded-xl bg-(--accent-soft) border border-(--accent-border) text-(--accent-text) text-xs flex items-start gap-2.5 transition-all animate-fade-in">
+                        <Link2 className="w-4 h-4 shrink-0 mt-0.5 text-(--accent-text)" />
                         <p className="leading-relaxed text-[11.5px]">
                             <strong>Auto-Sync Enabled:</strong> Any <strong>Debit</strong> transaction (payment to vendor/shopkeeper) recorded in this ledger will automatically create a matching expense entry in your main <strong>Expense</strong> tracker under the linked category.
                         </p>

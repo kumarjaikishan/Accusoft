@@ -263,7 +263,7 @@ export const DataTable = ({
 
   return (
     <div
-      className={`w-full overflow-hidden ${
+      className={`neu-table-wrapper w-full overflow-hidden ${
         embedded
           ? 'bg-transparent rounded-none border-0 shadow-none'
           : 'bg-white dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs'
@@ -530,7 +530,7 @@ export const DataTable = ({
       {pagination && (
         <div
           style={paginationStyle}
-          className="px-3.5 sm:px-5 py-2.5 bg-white dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between sm:justify-end gap-2 sm:gap-6 text-xs text-slate-500 dark:text-slate-400 font-sans select-none min-h-[46px]"
+          className="neu-table-pagination px-3.5 sm:px-5 py-2.5 bg-white dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between sm:justify-end gap-2 sm:gap-6 text-xs text-slate-500 dark:text-slate-400 font-sans select-none min-h-[46px]"
         >
           {/* Mobile Navigation Icons: [|<] [<] on left */}
           <div className="flex sm:hidden items-center gap-1">

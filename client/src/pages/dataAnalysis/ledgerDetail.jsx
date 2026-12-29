@@ -146,7 +146,7 @@ const VoucherDetail = () => {
       </div>
 
       {/* ---------------- TABLE CONTAINER (MATCHES REPORT PAGE) ---------------- */}
-      <div className="bg-white dark:bg-slate-900/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden overflow-x-auto">
+      <div className="neu-table-card bg-white dark:bg-slate-900/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden overflow-x-auto">
         <div className="hidden print:flex justify-center gap-4 border-b border-border-subtle p-2">
           <div>
             <span className="text-sm font-medium">Ledger : </span>
@@ -158,6 +158,7 @@ const VoucherDetail = () => {
           </div>
         </div>
         <DataTable
+          embedded
           columns={columns}
           data={filteredData}
           customStyles={useTableStyles()}

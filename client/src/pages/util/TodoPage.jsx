@@ -478,8 +478,9 @@ const TodoPage = () => {
             </div>
 
             {/* Todo Table Form */}
-            <div className="bg-surface rounded-xl shadow-md border border-border-subtle overflow-hidden relative">
+            <div className="neu-table-card bg-surface rounded-xl shadow-md border border-border-subtle overflow-hidden relative">
                 <DataTable
+                    embedded
                     columns={columns}
                     data={todos}
                     theme={mode === 'dark' ? 'dark' : 'default'}

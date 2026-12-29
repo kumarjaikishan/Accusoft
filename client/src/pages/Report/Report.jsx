@@ -307,8 +307,9 @@ const Report = () => {
             </div>
 
             {/* ---------------- DATA TABLE CONTAINER ---------------- */}
-            <div className="bg-white dark:bg-slate-900/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden overflow-x-auto">
+            <div className="neu-table-card bg-white dark:bg-slate-900/90 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden overflow-x-auto">
                 <DataTable
+                    embedded
                     columns={columns}
                     data={filteredData}
                     highlightOnHover

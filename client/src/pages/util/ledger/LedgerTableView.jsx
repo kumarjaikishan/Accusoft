@@ -136,8 +136,9 @@ const LedgerTableView = ({ ledgers, onRowClick, onEdit, onDelete }) => {
     ], [onRowClick, onEdit, onDelete]);
 
     return (
-        <div className="bg-surface rounded-xl shadow-md border border-border-subtle overflow-hidden relative">
+        <div className="neu-table-card bg-surface rounded-xl shadow-md border border-border-subtle overflow-hidden relative">
             <DataTable
+                embedded
                 columns={columns}
                 data={ledgers}
                 theme={mode === 'dark' ? 'dark' : 'default'}

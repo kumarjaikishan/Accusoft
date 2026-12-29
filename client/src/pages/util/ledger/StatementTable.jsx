@@ -125,8 +125,9 @@ const StatementTable = ({
     ], [onEditEntry, onDeleteEntry]);
 
     return (
-        <div className="bg-surface rounded-xl shadow-md border border-border-subtle overflow-hidden relative">
+        <div className="neu-table-card bg-surface rounded-xl shadow-md border border-border-subtle overflow-hidden relative">
             <DataTable
+                embedded
                 columns={columns}
                 data={entries}
                 theme={mode === 'dark' ? 'dark' : 'default'}

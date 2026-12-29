@@ -189,14 +189,58 @@
 }
 
 /* Table cards directly beneath dark header banners: drop downward only (no white glow bleeding upward) */
-.ui-neumorphic main div.bg-surface.rounded-b-xl {
+.ui-neumorphic main div.bg-surface.rounded-b-xl,
+.ui-neumorphic main .neu-table-card {
   background-color: var(--neu-surface) !important;
   border-color: var(--neu-divider) !important;
   box-shadow: 0 8px 18px rgba(148, 163, 184, 0.28) !important;
 }
 
-.dark.ui-neumorphic main div.bg-surface.rounded-b-xl {
+.dark.ui-neumorphic main div.bg-surface.rounded-b-xl,
+.dark.ui-neumorphic main .neu-table-card {
   box-shadow: 0 8px 20px rgba(5, 9, 17, 0.55) !important;
+}
+
+/* Keep ALL inner DataTable wrappers, empty states, skeletons, and pagination bars flat
+   so raised white top-left shadows never bleed upward over dark <thead> bars or <tfoot> totals */
+.ui-neumorphic main .neu-table-wrapper,
+.ui-neumorphic main .neu-table-wrapper > div,
+.ui-neumorphic main .neu-table-pagination,
+.ui-neumorphic main table div.bg-white,
+.ui-neumorphic main table div.bg-surface,
+.ui-neumorphic main table div.bg-white\/95,
+.ui-neumorphic main table div.bg-white\/90,
+.ui-neumorphic main table div.bg-white\/80,
+.dark.ui-neumorphic main .neu-table-wrapper,
+.dark.ui-neumorphic main .neu-table-wrapper > div,
+.dark.ui-neumorphic main .neu-table-pagination,
+.dark.ui-neumorphic main table div.dark\:bg-slate-900,
+.dark.ui-neumorphic main table div.dark\:bg-slate-900\/95,
+.dark.ui-neumorphic main table div.dark\:bg-slate-900\/90,
+.dark.ui-neumorphic main table div.dark\:bg-slate-900\/85,
+.dark.ui-neumorphic main table div.dark\:bg-slate-900\/80,
+.dark.ui-neumorphic main table div.dark\:bg-slate-900\/70 {
+  box-shadow: none !important;
+}
+
+.ui-neumorphic main .neu-table-pagination,
+.dark.ui-neumorphic main .neu-table-pagination {
+  background-color: var(--neu-surface) !important;
+  border-color: var(--neu-divider) !important;
+}
+
+/* Prevent upward white bleed on embedded DataTable cards that sit flush inside a container */
+.ui-neumorphic main .neu-table-wrapper.rounded-none,
+.dark.ui-neumorphic main .neu-table-wrapper.rounded-none {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Keep embedded empty-state / skeleton wrappers seamless with the table surface */
+.ui-neumorphic main table td > div.bg-white,
+.ui-neumorphic main table td > div.bg-surface,
+.dark.ui-neumorphic main table td > div.dark\:bg-slate-900 {
+  background-color: transparent !important;
 }
 
 /* Custom DataTable Checkboxes: crisp visible outline & recessed cavity (never white glowing blob) */

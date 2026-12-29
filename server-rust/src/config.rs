@@ -25,7 +25,7 @@ impl Config {
         let port = env::var("RUST_PORT")
             .ok()
             .and_then(|v| v.parse::<u16>().ok())
-            .unwrap_or(5001);
+            .unwrap_or(5011);
 
         let mongo_uri = env::var("db")
             .or_else(|_| env::var("MONGO_URI"))

@@ -54,6 +54,7 @@ export const DataTable = ({
   striped = false,
   dense = false,
   className = '',
+  embedded = false,
   keyField = '_id',
   onRowClicked,
   pointerOnHover = false,
@@ -261,7 +262,13 @@ export const DataTable = ({
   const customHeaderColor = headRowStyle.color || headCellsStyle.color || '#ffffff';
 
   return (
-    <div className={`w-full bg-white dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden ${className}`}>
+    <div
+      className={`w-full overflow-hidden ${
+        embedded
+          ? 'bg-transparent rounded-none border-0 shadow-none'
+          : 'bg-white dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs'
+      } ${className}`}
+    >
       {/* ── Table Container ── */}
       <div className="w-full overflow-x-auto min-h-[160px] relative">
 

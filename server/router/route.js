@@ -32,6 +32,7 @@ router.route('/verify').get(login.verify);
 router.route('/refresh').post(login.refreshToken);
 router.route('/logout').post(login.logout);
 router.route('/passreset').get(authmiddlewre, authorizationMiddleware(['user', 'admin']), login.passreset);
+router.route('/setpassword').post(authLimiter, login.setpassword);
 router.route('/checkmail').post(login.checkmail);
 router.route('/photo').post(authmiddlewre, upload.single('image'), login.photo);
 router.route('/updateuserdetail').post(authmiddlewre, login.updateuserdetail);

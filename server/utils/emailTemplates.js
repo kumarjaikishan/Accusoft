@@ -249,7 +249,99 @@ const generateResetPasswordOtpEmailHtml = ({ name, otp, appUrl = 'https://accuso
 </html>`;
 };
 
+const generateResetPasswordEmailHtml = ({ name, resetUrl, appUrl = 'https://accusoft.battlefiesta.in' }) => {
+    const currentYear = new Date().getFullYear();
+    const safeName = name ? String(name).trim().replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : 'Valued User';
+
+    return `<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Reset — Accusoft</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0B1426; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #334155;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #0B1426; min-height: 100vh;">
+        <tr>
+            <td align="center" style="padding: 32px 12px 48px 12px;">
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px; background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);">
+                    <tr>
+                        <td align="center" style="background: linear-gradient(135deg, #0B1B3D 0%, #0F172A 100%); padding: 32px 28px 26px 28px; border-bottom: 3px solid #0070F3;">
+                            <span style="font-size: 28px; font-weight: 900; color: #ffffff;">
+                                Accu<span style="color: #0070F3;">soft</span>
+                            </span>
+                            <div style="font-size: 9.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #94A3B8; margin-top: 5px;">
+                                SECURE PASSWORD RESET
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 38px 32px 32px 32px; background-color: #ffffff; text-align: center;">
+                            <h1 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; color: #0F172A;">
+                                Reset Your Password
+                            </h1>
+                            <p style="margin: 0 0 16px 0; font-size: 15px; color: #334155;">
+                                Hi <strong style="color: #0B1B3D; text-transform: capitalize;">${safeName}</strong>,
+                            </p>
+                            <p style="margin: 0 0 24px 0; font-size: 14.5px; color: #475569; line-height: 1.6;">
+                                Click the button below to choose a new password for your Accusoft account.
+                            </p>
+                            <div style="margin: 24px 0 28px 0;">
+                                <a href="${resetUrl}" style="display: inline-block; padding: 13px 28px; background-color: #0070F3; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 10px;">
+                                    Reset Password
+                                </a>
+                            </div>
+                            <p style="margin: 0 0 16px 0; font-size: 12px; color: #64748B; word-break: break-all;">
+                                Or copy this link: <a href="${resetUrl}" style="color: #0070F3;">${resetUrl}</a>
+                            </p>
+                            <p style="margin: 0; font-size: 12.5px; color: #64748B;">
+                                If you did not request this, you can safely ignore this email.
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td align="center" style="background-color: #F8FAFC; padding: 20px 28px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #94A3B8;">
+                            &copy; ${currentYear} <a href="${appUrl}" style="color: #64748B; text-decoration: none;">Accusoft</a> • All rights reserved.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>`;
+};
+
+const generateVerificationSuccessHtml = ({ name, appUrl = 'https://accusoft.battlefiesta.in' }) => {
+    const safeName = name ? String(name).trim().replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : 'Valued User';
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verified — Accusoft</title>
+</head>
+<body style="margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #0B1426; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0F172A; padding: 24px;">
+    <div style="max-width: 440px; width: 100%; background: #ffffff; border-radius: 18px; padding: 36px 28px; text-align: center; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);">
+        <div style="font-size: 26px; font-weight: 900; color: #0B1B3D; margin-bottom: 16px;">
+            Accu<span style="color: #0070F3;">soft</span>
+        </div>
+        <h1 style="margin: 0 0 10px; font-size: 22px; font-weight: 800; color: #0F172A;">Email Verified</h1>
+        <p style="margin: 0 0 24px; font-size: 14px; color: #475569; line-height: 1.6;">
+            Hi <strong style="text-transform: capitalize;">${safeName}</strong>, your email address has been verified successfully. You can now sign in to your account.
+        </p>
+        <a href="${appUrl}/login" style="display: inline-block; padding: 12px 26px; background: #0070F3; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 10px;">
+            Go to Sign In
+        </a>
+    </div>
+</body>
+</html>`;
+};
+
 module.exports = {
     generateVerificationOtpEmailHtml,
-    generateResetPasswordOtpEmailHtml
+    generateResetPasswordOtpEmailHtml,
+    generateResetPasswordEmailHtml,
+    generateVerificationSuccessHtml
 };

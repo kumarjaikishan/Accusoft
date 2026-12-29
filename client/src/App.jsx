@@ -124,6 +124,8 @@ function App({ splashActive = false }) {
           />
           <Route path="/logout" element={<Logout />} />
           <Route path="/passwordreset" element={<PasswordReset />} />
+          <Route path="/passwordreset/:token" element={<PasswordReset />} />
+          <Route path="/resetpassword/:token" element={<PasswordReset />} />
 
           {/* User Protected Dashboard & Financial Features */}
           <Route element={<ProtectedRoutes />}>

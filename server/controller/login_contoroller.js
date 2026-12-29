@@ -1,6 +1,7 @@
 const user = require('../modals/login_schema')
 const ledmodel = require('../modals/ledger_schema')
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 const cloudinary = require('cloudinary').v2;
 const fs = require('fs');
 const sendemail = require('../utils/sendemail')
@@ -10,7 +11,9 @@ const asyncHandler = require('../utils/asyncHandler');
 const { ApiError } = require('../utils/apierror');
 const {
   generateVerificationOtpEmailHtml,
-  generateResetPasswordOtpEmailHtml
+  generateResetPasswordOtpEmailHtml,
+  generateResetPasswordEmailHtml,
+  generateVerificationSuccessHtml
 } = require('../utils/emailTemplates');
 
 cloudinary.config({
@@ -369,7 +372,7 @@ const googleAuth = asyncHandler(async (req, res) => {
 const passreset = async (req, res, next) => {
 
   try {
-    const temptoken = await random(20);
+    const temptoken = crypto.randomBytes(24).toString('hex');
     const query = await user.findByIdAndUpdate(req.userid, { temptoken: temptoken });
     if (!query) {
       return next({ status: 400, message: "UserId is Not Valid" });
@@ -388,10 +391,42 @@ const passreset = async (req, res, next) => {
       extramessage: `Email sent successfully to ${req.user.email}, Kindly check inbox or spam to proceed further. Thankyou`
     })
   } catch (error) {
-    console.log(error);
-    return next({ status: 500, message: error });
+    console.error('[passreset error]:', error.message);
+    return next({ status: 500, message: error.message || 'Failed to send reset email' });
   }
 }
+
+const setpassword = asyncHandler(async (req, res) => {
+  const token = req.query.token ? String(req.query.token).trim() : '';
+  const { password } = req.body;
+
+  if (!token) {
+    throw new ApiError(400, 'Reset token is required');
+  }
+  if (!password || String(password).length < 6) {
+    throw new ApiError(400, 'Password must be at least 6 characters');
+  }
+
+  const foundUser = await user.findOne({ temptoken: token });
+  if (!foundUser) {
+    throw new ApiError(400, 'Invalid or expired reset link');
+  }
+
+  const saltRound = await bcrypt.genSalt(10);
+  const hash_password = await bcrypt.hash(password, saltRound);
+
+  await user.updateOne(
+    { _id: foundUser._id },
+    {
+      password: hash_password,
+      temptoken: ''
+    }
+  );
+
+  return res.status(200).json({
+    message: 'Password reset successfully!'
+  });
+});
 
 const login = async (req, res, next) => {
   const { email, password } = req.body;
@@ -627,6 +662,7 @@ const verify = async (req, res) => {
 module.exports = {
   signup,
   passreset,
+  setpassword,
   resetPasswordWithOtp,
   verifyEmailOtp,
   resendOtp,

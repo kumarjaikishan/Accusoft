@@ -27,16 +27,22 @@ const PasswordReset = () => {
 
     const handlesubmit = async (e) => {
         e.preventDefault();
+        if (!token) {
+            return toast.error("Invalid or missing reset token");
+        }
+        if (inp.pass !== inp.cpass) {
+            return toast.error("Passwords do not match");
+        }
         try {
             const resuke = await request({
-                url: `setpassword?token=${token}`,
+                url: `setpassword?token=${encodeURIComponent(token)}`,
                 method: "POST",
                 body: { password: inp.pass }
             });
             toast.success(resuke?.message || "Password reset successfully!", { autoClose: 1600 });
             navigate('/logout');
         } catch (error) {
-            console.log(error);
+            // Handled by useApi toast
         }
     };
 

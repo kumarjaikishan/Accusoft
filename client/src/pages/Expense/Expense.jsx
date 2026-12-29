@@ -407,6 +407,7 @@ const Expense = () => {
             )}
             <div>
               <DataTable
+                embedded
                 columns={columns}
                 data={rows}
                 progressPending={tableLoading}

@@ -61,3 +61,8 @@ Thumbs.db
 .eslintcache
 .stylelintcache
 *.tsbuildinfo
+
+# Rust build output & local machine-specific linker config
+server-rust/target/
+server-rust/.cargo/config.toml
+*.pdb

@@ -26,6 +26,7 @@ const AdminPanel = () => {
     const [deployModal, setDeployModal] = useState(false);
     const [form, setForm] = useState({});
     const [filterType, setFilterType] = useState("all"); // all, verified, unverified, admin
+    const [vaultBusyId, setVaultBusyId] = useState(null);
 
     /* ---------------- FETCH ---------------- */
     useEffect(() => {
@@ -115,7 +116,46 @@ const AdminPanel = () => {
         return () => window.removeEventListener("resize", onResize);
     }, []);
 
-    const columns = getAdminTableColumns({ isMobile, setForm, setModal, deleteUser });
+    /* ---------------- TOGGLE VAULT ACCESS ---------------- */
+    const toggleVaultAccess = async (row) => {
+        if (!row?._id || row.isadmin) return;
+        const nextEnabled = !row.vaultEnabled;
+        setVaultBusyId(row._id);
+        try {
+            const res = await request({
+                url: "admin/vault-access",
+                method: "POST",
+                body: { id: row._id, vaultEnabled: nextEnabled },
+            });
+            setData((prev) =>
+                prev?.users
+                    ? {
+                          ...prev,
+                          users: prev.users.map((u) =>
+                              u._id === row._id ? { ...u, vaultEnabled: nextEnabled } : u
+                          ),
+                      }
+                    : prev
+            );
+            toast.success(
+                res?.message || (nextEnabled ? "Vault enabled for user" : "Vault disabled for user"),
+                { autoClose: 1500 }
+            );
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setVaultBusyId(null);
+        }
+    };
+
+    const columns = getAdminTableColumns({
+        isMobile,
+        setForm,
+        setModal,
+        deleteUser,
+        toggleVaultAccess,
+        vaultBusyId,
+    });
 
     const TableSkeleton = () => (
         <div className="w-full p-4 space-y-3 bg-white dark:bg-slate-900 animate-pulse">

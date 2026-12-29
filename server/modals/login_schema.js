@@ -53,6 +53,10 @@ const log = new mongo.Schema({
         type: Boolean,
         default: false
     },
+    vaultEnabled: {
+        type: Boolean,
+        default: false
+    },
     userType: {
         type: String,
         enum: ['admin', 'user', 'demo'],

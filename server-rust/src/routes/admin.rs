@@ -126,26 +126,33 @@ pub async fn user_update(
     let phone = json_num(body.get("phone")).map(|n| n as i64);
     let admin = body["admin"].as_bool();
     let verified = body["verified"].as_bool();
+    let vault_enabled = body.get("vaultEnabled").and_then(|v| v.as_bool());
 
     if id.is_empty() || name.is_none() || phone.is_none() || email.is_none() || admin.is_none() || verified.is_none() {
         return Err(ApiError::unprocessable("All Fields are Required"));
     }
     let oid = to_oid(id)?;
+    let is_admin = admin.unwrap();
+
+    let mut set_doc = doc! {
+        "name": name.unwrap(),
+        "phone": phone.unwrap(),
+        "email": email.unwrap(),
+        "isadmin": is_admin,
+        "isverified": verified.unwrap(),
+        "updatedAt": now_bson()
+    };
+    if let Some(ve) = vault_enabled {
+        set_doc.insert("vaultEnabled", if is_admin { true } else { ve });
+    } else if is_admin {
+        set_doc.insert("vaultEnabled", true);
+    }
 
     let updated = state
         .col("users")
         .find_one_and_update(
             doc! { "_id": oid },
-            doc! {
-                "$set": {
-                    "name": name.unwrap(),
-                    "phone": phone.unwrap(),
-                    "email": email.unwrap(),
-                    "isadmin": admin.unwrap(),
-                    "isverified": verified.unwrap(),
-                    "updatedAt": now_bson()
-                }
-            },
+            doc! { "$set": set_doc },
         )
         .await?;
 
@@ -154,6 +161,56 @@ pub async fn user_update(
     }
 
     Ok(Json(json!({ "message": "User Updated" })))
+}
+
+/// POST /api/admin/vault-access (admin)
+pub async fn toggle_vault_access(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Json(body): Json<Value>,
+) -> ApiResult<impl IntoResponse> {
+    user.require_role(&["admin"])?;
+
+    let id = body["id"].as_str().unwrap_or("");
+    let vault_enabled = body["vaultEnabled"]
+        .as_bool()
+        .ok_or_else(|| ApiError::bad_request("User id and vaultEnabled (boolean) are required"))?;
+    if id.is_empty() {
+        return Err(ApiError::bad_request("User id and vaultEnabled (boolean) are required"));
+    }
+    let oid = to_oid(id)?;
+
+    let Some(target) = state
+        .col("users")
+        .find_one(doc! { "_id": oid })
+        .projection(doc! { "isadmin": 1, "userType": 1, "vaultEnabled": 1 })
+        .await?
+    else {
+        return Err(ApiError::not_found("User not found"));
+    };
+
+    let target_is_admin = target.get_bool("isadmin").unwrap_or(false)
+        || target.get_str("userType").unwrap_or("") == "admin";
+    if target_is_admin && !vault_enabled {
+        return Err(ApiError::bad_request(
+            "Vault access is always enabled for Admin accounts",
+        ));
+    }
+
+    state
+        .col("users")
+        .find_one_and_update(
+            doc! { "_id": oid },
+            doc! { "$set": { "vaultEnabled": vault_enabled, "updatedAt": now_bson() } },
+        )
+        .await?;
+
+    let msg = if vault_enabled {
+        "Vault access enabled for user"
+    } else {
+        "Vault access disabled for user"
+    };
+    Ok(Json(json!({ "message": msg, "vaultEnabled": vault_enabled })))
 }
 
 /// POST /api/removeuser (admin)

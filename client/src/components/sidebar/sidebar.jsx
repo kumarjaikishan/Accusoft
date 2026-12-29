@@ -42,7 +42,7 @@ const Sidebar = () => {
     const user = useSelector((state) => state.userexplist?.user);
     const { mode, mainColor } = useSelector((state) => state.theme);
 
-    const isUtilActive = location.pathname.startsWith("/util");
+    const isUtilActive = location.pathname.startsWith("/util") || location.pathname === "/vault";
     const isAdminActive = location.pathname.startsWith("/admin") && !location.pathname.startsWith("/admin/slow");
     const isServerActive = location.pathname.startsWith("/admin/slow") || location.pathname.startsWith("/admin/slowworker");
 
@@ -219,6 +219,18 @@ const Sidebar = () => {
                                     <CheckSquare size={15} className="shrink-0" />
                                     <span className={`whitespace-nowrap overflow-hidden transition-all duration-300 ${log.narrow ? "max-w-0 opacity-0" : "max-w-50 opacity-100 ml-2"}`}>Todo</span>
                                 </NavLink>
+
+                                {!user?.isadmin && user?.vaultEnabled === true && (
+                                    <NavLink
+                                        to="/vault"
+                                        className={({ isActive }) => getSubmenuLinkClass(isActive)}
+                                        style={({ isActive }) => getSubmenuLinkStyle(isActive)}
+                                        onClick={() => handleNavClick("Credential Vault")}
+                                    >
+                                        <Lock size={15} className="shrink-0" />
+                                        <span className={`whitespace-nowrap overflow-hidden transition-all duration-300 ${log.narrow ? "max-w-0 opacity-0" : "max-w-50 opacity-100 ml-2"}`}>Vault</span>
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
                     </div>

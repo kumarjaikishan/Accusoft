@@ -66,14 +66,21 @@ const alluser = asyncHandler(async (req, res, next) => {
 // * Admin user data update Logic
 // *--------------------------------------
 const userupdate = asyncHandler(async (req, res, next) => {
-    const { id, name, phone, email, admin, verified } = req.body;
+    const { id, name, phone, email, admin, verified, vaultEnabled } = req.body;
     if (id == null || name == null || phone == null || email == null || admin == null || verified == null) {
         throw new ApiError(422, "All Fields are Required");
     }
 
+    const updateFields = { name, phone, email, isadmin: admin, isverified: verified };
+    if (typeof vaultEnabled === 'boolean') {
+        updateFields.vaultEnabled = admin ? true : vaultEnabled;
+    } else if (admin === true) {
+        updateFields.vaultEnabled = true;
+    }
+
     const query = await user.findByIdAndUpdate(
         { _id: id },
-        { name, phone, email, isadmin: admin, isverified: verified },
+        updateFields,
         { returnDocument: 'after' }
     );
     if (!query) {
@@ -81,6 +88,37 @@ const userupdate = asyncHandler(async (req, res, next) => {
     }
     return res.status(200).json({
         message: "User Updated"
+    });
+});
+
+// *--------------------------------------
+// * Admin toggle per-user Vault feature flag
+// *--------------------------------------
+const toggleVaultAccess = asyncHandler(async (req, res) => {
+    const { id, vaultEnabled } = req.body;
+    if (!id || typeof vaultEnabled !== 'boolean') {
+        throw new ApiError(400, "User id and vaultEnabled (boolean) are required");
+    }
+
+    const target = await user.findById(id).select('isadmin userType vaultEnabled').lean();
+    if (!target) {
+        throw new ApiError(404, "User not found");
+    }
+
+    // Keep Vault enabled by default for admins so admin data stays accessible
+    if ((target.isadmin === true || target.userType === 'admin') && vaultEnabled === false) {
+        throw new ApiError(400, "Vault access is always enabled for Admin accounts");
+    }
+
+    const updated = await user.findByIdAndUpdate(
+        id,
+        { $set: { vaultEnabled } },
+        { returnDocument: 'after' }
+    ).select('vaultEnabled isadmin').lean();
+
+    return res.status(200).json({
+        message: vaultEnabled ? "Vault access enabled for user" : "Vault access disabled for user",
+        vaultEnabled: Boolean(updated?.vaultEnabled)
     });
 });
 
@@ -130,5 +168,5 @@ const admindash = asyncHandler(async (req, res, next) => {
 
 
 
-module.exports = { admindash, allexpense, alluser, userupdate, removeuser };
+module.exports = { admindash, allexpense, alluser, userupdate, toggleVaultAccess, removeuser };
 

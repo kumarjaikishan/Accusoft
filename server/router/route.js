@@ -9,7 +9,7 @@ const contact = require("../controller/contact_controller");
 const vault = require("../controller/vault_controller");
 const deploy = require("../controller/deploy_controller");
 const authmiddlewre = require('../middleware/auth_middleware');
-const { authorizationMiddleware } = require('../middleware/admin_middleware');
+const { authorizationMiddleware, vaultAccessMiddleware } = require('../middleware/admin_middleware');
 const upload = require('../middleware/multer_middleware');
 const emailauth = require('../middleware/email_auth');
 const { authLimiter, otpLimiter, contactLimiter } = require('../middleware/rate_limit');
@@ -69,6 +69,7 @@ router.route('/admindash').get(authmiddlewre, authorizationMiddleware(['admin'])
 router.route('/adminexp').get(authmiddlewre, authorizationMiddleware(['admin']), admin.allexpense);
 router.route('/adminuser').get(authmiddlewre, authorizationMiddleware(['admin']), admin.alluser);
 router.route('/adminuserupdate').post(authmiddlewre, authorizationMiddleware(['admin']), admin.userupdate);
+router.route('/admin/vault-access').post(authmiddlewre, authorizationMiddleware(['admin']), admin.toggleVaultAccess);
 router.route('/removeuser').post(authmiddlewre, authorizationMiddleware(['admin']), admin.removeuser);
 router.route('/deletemanyexp').post(authmiddlewre, authorizationMiddleware(['admin']), expense.Admindelmany);
 router.route('/adminupdateexp').post(authmiddlewre, authorizationMiddleware(['admin']), expense.Asminupdateexp);
@@ -89,14 +90,14 @@ router.route("/category/:id").put(authmiddlewre, authorizationMiddleware(["admin
 router.route("/section").post(authmiddlewre, authorizationMiddleware(["admin"]), createSection);
 router.route("/section/:id").put(authmiddlewre, authorizationMiddleware(["admin"]), updateSection).delete(authmiddlewre, authorizationMiddleware(["admin"]), deleteSection);
 
-/* 🔒 ZERO-KNOWLEDGE ENCRYPTED CREDENTIAL VAULT (ADMIN ONLY) */
-router.route('/admin/vault/meta').get(authmiddlewre, authorizationMiddleware(['admin']), vault.getVaultMeta);
-router.route('/admin/vault/init').post(authmiddlewre, authorizationMiddleware(['admin']), vault.initVault);
-router.route('/admin/vault/items').get(authmiddlewre, authorizationMiddleware(['admin']), vault.getVaultItems);
-router.route('/admin/vault/item').post(authmiddlewre, authorizationMiddleware(['admin']), vault.createVaultItem);
+/* 🔒 ZERO-KNOWLEDGE ENCRYPTED CREDENTIAL VAULT (FEATURE FLAG + ADMIN DEFAULT) */
+router.route('/admin/vault/meta').get(authmiddlewre, vaultAccessMiddleware, vault.getVaultMeta);
+router.route('/admin/vault/init').post(authmiddlewre, vaultAccessMiddleware, vault.initVault);
+router.route('/admin/vault/items').get(authmiddlewre, vaultAccessMiddleware, vault.getVaultItems);
+router.route('/admin/vault/item').post(authmiddlewre, vaultAccessMiddleware, vault.createVaultItem);
 router.route('/admin/vault/item/:id')
-    .put(authmiddlewre, authorizationMiddleware(['admin']), vault.updateVaultItem)
-    .delete(authmiddlewre, authorizationMiddleware(['admin']), vault.deleteVaultItem);
+    .put(authmiddlewre, vaultAccessMiddleware, vault.updateVaultItem)
+    .delete(authmiddlewre, vaultAccessMiddleware, vault.deleteVaultItem);
 
 /* 📖 UTILITY: FINANCIAL ACCOUNT LEDGERS & DEBIT/CREDIT STATEMENTS */
 const accountLedger = require('../controller/account_ledger_controller');

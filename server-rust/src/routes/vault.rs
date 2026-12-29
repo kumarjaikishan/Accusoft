@@ -12,16 +12,37 @@ use bson::{doc, Document};
 use futures_util::TryStreamExt;
 use serde_json::{json, Value};
 
-// ZERO-KNOWLEDGE VAULT (ADMIN ONLY)
+// ZERO-KNOWLEDGE VAULT (FEATURE FLAG + ADMIN DEFAULT)
 // Server strictly stores & returns opaque ciphertext + IV. Never decrypts anything.
+// Live DB check ensures grants/revocations apply immediately while admins always retain access.
+async fn require_vault_access(state: &AppState, user: &AuthUser) -> Result<bson::oid::ObjectId, ApiError> {
+    let uid = to_oid(&user.user_id)?;
+    let Some(db_user) = state
+        .col("users")
+        .find_one(doc! { "_id": uid })
+        .projection(doc! { "isadmin": 1, "userType": 1, "vaultEnabled": 1 })
+        .await?
+    else {
+        return Err(ApiError::unauthorized("Unauthorized"));
+    };
+
+    let is_admin = db_user.get_bool("isadmin").unwrap_or(false)
+        || db_user.get_str("userType").unwrap_or("") == "admin";
+    let vault_enabled = db_user.get_bool("vaultEnabled").unwrap_or(false);
+
+    if is_admin || vault_enabled {
+        return Ok(uid);
+    }
+
+    Err(ApiError::forbidden("Vault access is not enabled for your account."))
+}
 
 /// GET /api/admin/vault/meta
 pub async fn get_vault_meta(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> ApiResult<impl IntoResponse> {
-    user.require_role(&["admin"])?;
-    let uid = to_oid(&user.user_id)?;
+    let uid = require_vault_access(&state, &user).await?;
 
     let Some(meta) = state.col("vaultmetas").find_one(doc! { "userId": uid }).await? else {
         return Ok(Json(json!({
@@ -45,8 +66,7 @@ pub async fn init_vault(
     user: AuthUser,
     Json(body): Json<Value>,
 ) -> ApiResult<impl IntoResponse> {
-    user.require_role(&["admin"])?;
-    let uid = to_oid(&user.user_id)?;
+    let uid = require_vault_access(&state, &user).await?;
 
     let salt = body["salt"].as_str().unwrap_or("");
     let check_ct = body["checkCiphertext"].as_str().unwrap_or("");
@@ -96,8 +116,7 @@ pub async fn get_vault_items(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> ApiResult<impl IntoResponse> {
-    user.require_role(&["admin"])?;
-    let uid = to_oid(&user.user_id)?;
+    let uid = require_vault_access(&state, &user).await?;
 
     let mut cursor = state
         .col("vaults")
@@ -121,8 +140,7 @@ pub async fn create_vault_item(
     user: AuthUser,
     Json(body): Json<Value>,
 ) -> ApiResult<impl IntoResponse> {
-    user.require_role(&["admin"])?;
-    let uid = to_oid(&user.user_id)?;
+    let uid = require_vault_access(&state, &user).await?;
 
     let name = body["name"].as_str().unwrap_or("").trim();
     let encrypted_data = body["encryptedData"].as_str().unwrap_or("");
@@ -167,8 +185,7 @@ pub async fn update_vault_item(
     Path(id): Path<String>,
     Json(body): Json<Value>,
 ) -> ApiResult<impl IntoResponse> {
-    user.require_role(&["admin"])?;
-    let uid = to_oid(&user.user_id)?;
+    let uid = require_vault_access(&state, &user).await?;
     let oid = to_oid(&id)?;
 
     let name = body["name"].as_str().unwrap_or("").trim();
@@ -212,8 +229,7 @@ pub async fn delete_vault_item(
     user: AuthUser,
     Path(id): Path<String>,
 ) -> ApiResult<impl IntoResponse> {
-    user.require_role(&["admin"])?;
-    let uid = to_oid(&user.user_id)?;
+    let uid = require_vault_access(&state, &user).await?;
     let oid = to_oid(&id)?;
 
     let deleted = state

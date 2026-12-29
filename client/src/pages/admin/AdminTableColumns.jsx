@@ -5,10 +5,11 @@ import {
   Trash2, 
   User, 
   BadgeCheck, 
-  CircleAlert
+  CircleAlert,
+  Lock
 } from "lucide-react";
 
-const getDesktopColumns = ({ setForm, setModal, deleteUser }) => [
+const getDesktopColumns = ({ setForm, setModal, deleteUser, toggleVaultAccess, vaultBusyId }) => [
   { 
     name: "#", 
     selector: (_, i) => i + 1, 
@@ -110,6 +111,45 @@ const getDesktopColumns = ({ setForm, setModal, deleteUser }) => [
     ),
   },
   {
+    name: "Vault",
+    selector: (row) => Boolean(row.isadmin || row.vaultEnabled),
+    sortable: true,
+    width: "115px",
+    cell: (row) => {
+      if (row.isadmin) {
+        return (
+          <span
+            title="Enabled by default for Admin accounts"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/50"
+          >
+            <Lock className="w-3 h-3" />
+            Always On
+          </span>
+        );
+      }
+      const isEnabled = row.vaultEnabled === true;
+      const isBusy = vaultBusyId === row._id;
+      return (
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => toggleVaultAccess(row)}
+          title={isEnabled ? "Click to disable Vault access" : "Click to enable Vault access"}
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-ring) ${
+            isBusy ? "opacity-50 pointer-events-none cursor-not-allowed" : "cursor-pointer"
+          } ${
+            isEnabled
+              ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60"
+              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700"
+          }`}
+        >
+          <Lock className="w-3 h-3" />
+          {isEnabled ? "Allowed" : "Off"}
+        </button>
+      );
+    },
+  },
+  {
     name: "Actions",
     width: "90px",
     cell: (row) => (
@@ -136,7 +176,7 @@ const getDesktopColumns = ({ setForm, setModal, deleteUser }) => [
   },
 ];
 
-const getMobileColumns = ({ setForm, setModal, deleteUser }) => [
+const getMobileColumns = ({ setForm, setModal, deleteUser, toggleVaultAccess, vaultBusyId }) => [
   {
     name: "User",
     selector: (row) => row.name,
@@ -199,9 +239,26 @@ const getMobileColumns = ({ setForm, setModal, deleteUser }) => [
   },
   {
     name: "Act",
-    width: "60px",
+    width: "82px",
     cell: (row) => (
       <div className="flex items-center gap-1">
+        {!row.isadmin && (
+          <button
+            type="button"
+            disabled={vaultBusyId === row._id}
+            onClick={() => toggleVaultAccess(row)}
+            title={row.vaultEnabled ? "Disable Vault" : "Enable Vault"}
+            className={`p-1 rounded-md border transition-colors ${
+              vaultBusyId === row._id ? "opacity-50 pointer-events-none" : "cursor-pointer"
+            } ${
+              row.vaultEnabled
+                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/60"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700"
+            }`}
+          >
+            <Lock className="w-3 h-3" />
+          </button>
+        )}
         <button
           onClick={() => {
             setForm(row);
@@ -222,5 +279,7 @@ const getMobileColumns = ({ setForm, setModal, deleteUser }) => [
   },
 ];
 
-export const getAdminTableColumns = ({ isMobile, setForm, setModal, deleteUser }) =>
-  isMobile ? getMobileColumns({ setForm, setModal, deleteUser }) : getDesktopColumns({ setForm, setModal, deleteUser });
+export const getAdminTableColumns = ({ isMobile, setForm, setModal, deleteUser, toggleVaultAccess, vaultBusyId }) =>
+  isMobile
+    ? getMobileColumns({ setForm, setModal, deleteUser, toggleVaultAccess, vaultBusyId })
+    : getDesktopColumns({ setForm, setModal, deleteUser, toggleVaultAccess, vaultBusyId });

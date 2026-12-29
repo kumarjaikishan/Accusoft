@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setnarrow } from './store/login';
 import ProtectedRoutes from './utils/protectedRoute';
 import AdminRoute from './utils/adminRoute';
+import VaultRoute from './utils/vaultRoute';
 import { useUserApi } from './store/apicalls';
 import PrivacyBanner from './components/PrivacyBanner';
 
@@ -150,6 +151,16 @@ function App({ splashActive = false }) {
             </Route>
           </Route>
 
+          {/* Zero-Knowledge Credential Vault (Admin Default + Per-User Feature Flag) */}
+          <Route element={<ProtectedRoutes />}>
+            <Route element={<VaultRoute />}>
+              <Route element={<InnerLayout />}>
+                <Route path="/vault" element={<Vault />} />
+                <Route path="/admin/vault" element={<Vault />} />
+              </Route>
+            </Route>
+          </Route>
+
           {/* Admin Protected Operations */}
           <Route element={<AdminRoute />}>
             <Route element={<InnerLayout />}>
@@ -158,7 +169,6 @@ function App({ splashActive = false }) {
               <Route path="/admin/logger" element={<Logger />} />
               <Route path="/admin/tips" element={<TipSender />} />
               <Route path="/admin/files" element={<Filehandle />} />
-              <Route path="/admin/vault" element={<Vault />} />
               <Route path="/admin/slow" element={<SlowPage />} />
               <Route path="/admin/slowworker" element={<SlowWorkerPage />} />
               <Route path="/slow" element={<Navigate to="/admin/slow" replace />} />

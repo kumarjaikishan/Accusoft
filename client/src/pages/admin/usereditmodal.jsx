@@ -29,15 +29,24 @@ const Useredit = ({ inp, setinp, modal, setmodal, handler, fetche }) => {
 
     const editdetail = async () => {
         const id = inp.id || inp._id;
-        const { name, phone, email, admin, isadmin, verified, isverified } = inp;
+        const { name, phone, email, admin, isadmin, verified, isverified, vaultEnabled } = inp;
         const finalAdmin = admin !== undefined ? admin : isadmin;
         const finalVerified = verified !== undefined ? verified : isverified;
+        const finalVaultEnabled = finalAdmin ? true : Boolean(vaultEnabled);
 
         try {
             const res = await request({
                 url: 'adminuserupdate',
                 method: 'POST',
-                body: { id, name, phone, email, admin: finalAdmin, verified: finalVerified },
+                body: {
+                    id,
+                    name,
+                    phone,
+                    email,
+                    admin: finalAdmin,
+                    verified: finalVerified,
+                    vaultEnabled: finalVaultEnabled,
+                },
             });
             toast.success(res?.message || "User updated successfully", { autoClose: 1300 });
             fetche();
@@ -49,6 +58,7 @@ const Useredit = ({ inp, setinp, modal, setmodal, handler, fetche }) => {
 
     const currentAdmin = inp?.admin !== undefined ? inp.admin : (inp?.isadmin || false);
     const currentVerified = inp?.verified !== undefined ? inp.verified : (inp?.isverified || false);
+    const currentVaultEnabled = currentAdmin ? true : Boolean(inp?.vaultEnabled);
 
     return (
         <Modalbox open={modal} onClose={() => setmodal(false)}>
@@ -108,6 +118,23 @@ const Useredit = ({ inp, setinp, modal, setmodal, handler, fetche }) => {
                             { value: "true", label: "Verified" },
                             { value: "false", label: "Unverified" },
                         ]}
+                    />
+
+                    <SelectInput
+                        id="vault-select"
+                        label="Vault Access"
+                        name="vaultEnabled"
+                        disabled={currentAdmin}
+                        value={String(currentVaultEnabled)}
+                        onChange={handleChange}
+                        options={
+                            currentAdmin
+                                ? [{ value: "true", label: "Enabled (Default for Admin)" }]
+                                : [
+                                      { value: "false", label: "Disabled" },
+                                      { value: "true", label: "Enabled" },
+                                  ]
+                        }
                     />
 
                     <div className="flex justify-between items-center gap-3 mt-3">

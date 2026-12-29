@@ -4,7 +4,7 @@
  * receive the latest deployed build automatically when online.
  */
 
-const CACHE_VERSION = 'my8heirw';
+const CACHE_VERSION = 'my8ocbxv';
 const STATIC_CACHE = `accusoft-static-${CACHE_VERSION}`;
 const SHELL_PRECACHE = [
   '/',

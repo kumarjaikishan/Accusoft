@@ -70,6 +70,7 @@ fn build_api_router() -> Router<AppState> {
         .route("/adminexp", get(routes::admin::all_expense))
         .route("/adminuser", get(routes::admin::all_user))
         .route("/adminuserupdate", post(routes::admin::user_update))
+        .route("/admin/vault-access", post(routes::admin::toggle_vault_access))
         .route("/removeuser", post(routes::admin::remove_user))
         .route("/deletemanyexp", post(routes::expense::admin_delete_many))
         .route("/adminupdateexp", post(routes::expense::admin_update_exp))
@@ -93,7 +94,7 @@ fn build_api_router() -> Router<AppState> {
             "/section/{id}",
             put(routes::notes::update_section).delete(routes::notes::delete_section),
         )
-        // Zero-Knowledge Encrypted Credential Vault (Admin Only)
+        // Zero-Knowledge Encrypted Credential Vault (Feature Flag + Admin Default)
         .route("/admin/vault/meta", get(routes::vault::get_vault_meta))
         .route("/admin/vault/init", post(routes::vault::init_vault))
         .route("/admin/vault/items", get(routes::vault::get_vault_items))

@@ -18,6 +18,8 @@ const ThemeChooser = () => {
         { name: 'Imperial Amethyst', color: '#4c1d95' },
         { name: 'Rich Burgundy / Wine', color: '#881337' },
         { name: 'Warm Bronze / Amber', color: '#78350f' },
+        { name: 'Soft UI Amber', color: '#f59e0b' },
+        { name: 'Sunset Orange', color: '#ea580c' },
         { name: 'Oceanic Teal', color: '#0f766e' },
         { name: 'Nordic Indigo', color: '#312e81' },
         { name: 'Noble Plum', color: '#701a75' },

@@ -41,8 +41,7 @@ impl Config {
             .unwrap_or_else(|_| "kumar.jaikishan0@gmail.com".to_string());
         let gmail_password = env::var("gmail_password").unwrap_or_default();
 
-        let frontend_url = env::var("frontEndUrl")
-            .unwrap_or_else(|_| "https://accusoft.battlefiesta.in".to_string());
+        let frontend_url = "https://demo.battlefiesta.in".to_string();
 
         let cloudinary_cloud_name = env::var("CLOUDINARY_CLOUD_NAME")
             .unwrap_or_else(|_| "dusxlxlvm".to_string());
@@ -53,13 +52,12 @@ impl Config {
             .or_else(|_| env::var("api_secret"))
             .unwrap_or_default();
 
-        let mut allowed_origins = vec![
+        let allowed_origins = vec![
             "http://localhost:5173".to_string(),
             "http://localhost:5174".to_string(),
+            "https://demo.battlefiesta.in".to_string(),
+            "https://accusoft.battlefiesta.in".to_string(),
         ];
-        if !frontend_url.is_empty() && !allowed_origins.contains(&frontend_url) {
-            allowed_origins.push(frontend_url.clone());
-        }
 
         Ok(Self {
             port,

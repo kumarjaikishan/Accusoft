@@ -90,9 +90,9 @@ const Sidebar = () => {
 
     const getNavLinkStyle = (isActive) =>
         isActive ? {
-            backgroundColor: mode === 'dark' ? `${mainColor}22` : `${mainColor}15`,
-            color: mainColor,
-            borderLeft: `3px solid ${mainColor}`,
+            backgroundColor: mode === 'dark' ? 'var(--accent-soft)' : `${mainColor}15`,
+            color: mode === 'dark' ? '#f8fafc' : mainColor,
+            borderLeft: `3px solid ${mode === 'dark' ? 'var(--accent-text)' : mainColor}`,
             borderTopLeftRadius: '4px',
             borderBottomLeftRadius: '4px',
         } : {};
@@ -106,8 +106,8 @@ const Sidebar = () => {
 
     const getSubmenuHeaderStyle = (isChildActive) =>
         isChildActive ? {
-            color: mode === 'dark' ? '#e2e8f0' : mainColor,
-            backgroundColor: mode === 'dark' ? `${mainColor}20` : `${mainColor}12`,
+            color: mode === 'dark' ? '#f1f5f9' : mainColor,
+            backgroundColor: mode === 'dark' ? 'var(--accent-soft)' : `${mainColor}12`,
         } : {};
 
     // Submenu Item (Child Links - Semantic & Plain Color)
@@ -120,8 +120,8 @@ const Sidebar = () => {
 
     const getSubmenuLinkStyle = (isActive) =>
         isActive ? {
-            color: mainColor,
-            backgroundColor: mode === 'dark' ? `${mainColor}25` : `${mainColor}18`,
+            color: mode === 'dark' ? '#f8fafc' : mainColor,
+            backgroundColor: mode === 'dark' ? 'var(--accent-soft)' : `${mainColor}18`,
         } : {};
 
     return (

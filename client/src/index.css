@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/neumorphism.css";
+@import "./styles/claymorphism.css";
 @config "../tailwind.config.js";
 
 @variant dark (&:where(.dark, .dark *));

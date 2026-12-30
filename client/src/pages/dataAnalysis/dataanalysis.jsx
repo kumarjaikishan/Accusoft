@@ -218,13 +218,13 @@ const Datanalysis = () => {
       </div>
 
       {/* ---------- HELPER HINT ---------- */}
-      <div className="flex items-center gap-1.5 px-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+      <div className="flex items-center gap-1.5 px-1.5 pt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
         <MousePointerClick className="w-3.5 h-3.5 text-(--accent-text)" />
         <span>Tap any card below to view detailed breakdown & transactions</span>
       </div>
 
       {/* ---------- UNIFORM CARDS GRID ---------- */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {loading ? (
           Array.from({ length: 8 }).map((_, idx) => (
             <div
@@ -276,7 +276,7 @@ const Datanalysis = () => {
                   </div>
 
                   {/* Circular Percentage Gauge */}
-                  <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                  <div className="neu-gauge-outer relative w-12 h-12 shrink-0 flex items-center justify-center rounded-full">
                     <div
                       className="absolute inset-0 rounded-full"
                       style={{
@@ -285,12 +285,12 @@ const Datanalysis = () => {
                         } ${
                           spendPercentage * 3.6
                         }deg, ${
-                          mode === "dark" ? "#1e293b" : "#e2e8f0"
+                          mode === "dark" ? "#1e293b" : "#e2e5ed"
                         } 0deg)`,
                       }}
                     />
-                    <div className="neu-gauge-center absolute inset-1 rounded-full flex items-center justify-center bg-white dark:bg-slate-900 shadow-inner">
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <div className="neu-gauge-center absolute inset-1.5 rounded-full flex items-center justify-center bg-white dark:bg-slate-900 shadow-inner">
+                      <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                         {spendPercentage}%
                       </span>
                     </div>

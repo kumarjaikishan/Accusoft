@@ -30,6 +30,8 @@ const Navbar = () => {
     { name: "Imperial Amethyst", color: "#4c1d95" },
     { name: "Rich Burgundy / Wine", color: "#881337" },
     { name: "Warm Bronze / Amber", color: "#78350f" },
+    { name: "Soft UI Amber", color: "#f59e0b" },
+    { name: "Sunset Orange", color: "#ea580c" },
     { name: "Oceanic Teal", color: "#0f766e" },
     { name: "Nordic Indigo", color: "#312e81" },
     { name: "Noble Plum", color: "#701a75" },
@@ -199,10 +201,11 @@ const Navbar = () => {
                     <Layers size={14} style={{ color: mainColor }} />
                     <span>Look</span>
                   </div>
-                  <div className="neu-segmented-track grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+                  <div className="neu-segmented-track grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
                     {[
                       { id: "classic", label: "Classic" },
-                      { id: "neumorphism", label: "Neumorphism" },
+                      { id: "neumorphism", label: "Neumorph" },
+                      { id: "claymorphism", label: "Clay" },
                     ].map((opt) => {
                       const active = uiStyle === opt.id;
                       return (
@@ -211,7 +214,7 @@ const Navbar = () => {
                           type="button"
                           onClick={() => dispatch(setUiStyle(opt.id))}
                           aria-pressed={active}
-                          className={`py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-150 cursor-pointer ${
+                          className={`py-1.5 px-1 rounded-lg text-[10.5px] font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer ${
                             active
                               ? "neu-segmented-active bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xs"
                               : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
@@ -241,7 +244,12 @@ const Navbar = () => {
                         onClick={() => dispatch(setMainColor(item.color))}
                         title={item.name}
                         className="w-full h-7 rounded-lg border border-slate-200/80 dark:border-slate-700 shadow-xs relative overflow-hidden transition-transform hover:scale-105 cursor-pointer flex items-center justify-center"
-                        style={{ backgroundColor: item.color }}
+                        style={{
+                          background:
+                            uiStyle === "neumorphism"
+                              ? `linear-gradient(135deg, color-mix(in srgb, ${item.color} 72%, #ffffff) 0%, ${item.color} 100%)`
+                              : item.color,
+                        }}
                       >
                         {mainColor.toLowerCase() === item.color.toLowerCase() && (
                           <Check size={13} className="text-white drop-shadow-sm" />

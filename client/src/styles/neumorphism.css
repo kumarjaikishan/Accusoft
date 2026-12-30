@@ -5,26 +5,38 @@
    ========================================================================== */
 
 .ui-neumorphic {
-  --neu-bg: #e8edf3;
-  --neu-surface: #e8edf3;
-  --neu-surface-alt: #e2e8f0;
-  --neu-border: rgba(255, 255, 255, 0.55);
-  --neu-divider: rgba(148, 163, 184, 0.25);
+  /* Bright, airy cool-porcelain Soft UI base (matches sculpted Soft UI Kit video) */
+  --neu-bg: #f1f2f6;
+  --neu-surface: #f1f2f6;
+  --neu-surface-alt: #eaecf2;
+  --neu-grad-raised: linear-gradient(145deg, #f8f9fc, #e7e9f0);
+  --neu-grad-inset: linear-gradient(145deg, #e6e8f0, #f7f8fb);
+  --neu-accent-grad: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--maincolor, #0a3d62) 70%, #ffffff) 0%,
+    var(--maincolor, #0a3d62) 58%,
+    color-mix(in srgb, var(--maincolor, #0a3d62) 86%, #000000) 100%
+  );
+  --neu-border: rgba(255, 255, 255, 0.82);
+  --neu-divider: rgba(188, 194, 208, 0.42);
   --neu-raised:
-    6px 6px 14px rgba(163, 177, 198, 0.5),
-    -6px -6px 14px rgba(255, 255, 255, 0.92);
+    8px 8px 18px rgba(174, 180, 194, 0.48),
+    -8px -8px 18px rgba(255, 255, 255, 1),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.72);
   --neu-raised-sm:
-    3px 3px 8px rgba(163, 177, 198, 0.44),
-    -3px -3px 8px rgba(255, 255, 255, 0.9);
+    4.5px 4.5px 11px rgba(174, 180, 194, 0.44),
+    -4.5px -4.5px 11px rgba(255, 255, 255, 1),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.68);
   --neu-raised-hover:
-    8px 8px 18px rgba(163, 177, 198, 0.56),
-    -7px -7px 16px rgba(255, 255, 255, 0.96);
+    10px 10px 24px rgba(170, 176, 190, 0.54),
+    -9px -9px 22px rgba(255, 255, 255, 1),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.78);
   --neu-inset:
-    inset 3px 3px 7px rgba(163, 177, 198, 0.48),
-    inset -3px -3px 7px rgba(255, 255, 255, 0.92);
+    inset 4.5px 4.5px 10px rgba(174, 180, 194, 0.48),
+    inset -4.5px -4.5px 10px rgba(255, 255, 255, 0.98);
   --neu-inset-sm:
-    inset 2px 2px 5px rgba(163, 177, 198, 0.44),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+    inset 3px 3px 7px rgba(174, 180, 194, 0.45),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.98);
 
   /* Align Tailwind CSS theme tokens to one unified base tone */
   --theme-page: var(--neu-bg);
@@ -37,23 +49,34 @@
   --neu-bg: #18202f;
   --neu-surface: #18202f;
   --neu-surface-alt: #131a27;
-  --neu-border: rgba(255, 255, 255, 0.05);
-  --neu-divider: rgba(255, 255, 255, 0.07);
+  --neu-grad-raised: linear-gradient(145deg, #1d2738, #141b28);
+  --neu-grad-inset: linear-gradient(145deg, #131a26, #1d2738);
+  --neu-accent-grad: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--maincolor, #172138) 74%, #ffffff) 0%,
+    var(--maincolor, #172138) 60%,
+    color-mix(in srgb, var(--maincolor, #172138) 84%, #000000) 100%
+  );
+  --neu-border: rgba(255, 255, 255, 0.06);
+  --neu-divider: rgba(255, 255, 255, 0.08);
   --neu-raised:
-    6px 6px 14px rgba(5, 9, 17, 0.68),
-    -5px -5px 12px rgba(42, 56, 82, 0.32);
+    8px 8px 18px rgba(5, 9, 17, 0.72),
+    -6px -6px 15px rgba(48, 64, 94, 0.36),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.045);
   --neu-raised-sm:
-    3px 3px 8px rgba(5, 9, 17, 0.6),
-    -2px -2px 6px rgba(42, 56, 82, 0.28);
+    4.5px 4.5px 11px rgba(5, 9, 17, 0.65),
+    -3.5px -3.5px 9px rgba(48, 64, 94, 0.32),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.04);
   --neu-raised-hover:
-    8px 8px 18px rgba(5, 9, 17, 0.76),
-    -6px -6px 14px rgba(46, 62, 92, 0.36);
+    10px 10px 24px rgba(5, 9, 17, 0.8),
+    -8px -8px 18px rgba(54, 71, 104, 0.4),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.055);
   --neu-inset:
-    inset 3px 3px 7px rgba(5, 9, 17, 0.68),
-    inset -2px -2px 6px rgba(42, 56, 82, 0.28);
+    inset 4.5px 4.5px 10px rgba(5, 9, 17, 0.72),
+    inset -3.5px -3.5px 9px rgba(48, 64, 94, 0.32);
   --neu-inset-sm:
-    inset 2px 2px 5px rgba(5, 9, 17, 0.62),
-    inset -2px -2px 5px rgba(42, 56, 82, 0.24);
+    inset 3px 3px 7px rgba(5, 9, 17, 0.66),
+    inset -3px -3px 7px rgba(48, 64, 94, 0.28);
 
   --theme-page: var(--neu-bg);
   --theme-surface: var(--neu-surface);
@@ -72,28 +95,32 @@
   background-color: var(--neu-bg) !important;
   backdrop-filter: none !important;
   border-bottom-color: transparent !important;
-  box-shadow: 0 4px 12px rgba(163, 177, 198, 0.28);
+  box-shadow:
+    0 5px 14px rgba(178, 184, 198, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .dark.ui-neumorphic nav {
-  box-shadow: 0 4px 14px rgba(5, 9, 17, 0.55);
+  box-shadow: 0 5px 14px rgba(5, 9, 17, 0.55);
 }
 
 /* Fixed Sidebar container */
 .ui-neumorphic .App > div.fixed {
   background-color: var(--neu-bg) !important;
   border-right-color: transparent !important;
-  box-shadow: 5px 0 14px rgba(163, 177, 198, 0.28);
+  box-shadow:
+    6px 0 16px rgba(178, 184, 198, 0.26),
+    inset -1px 0 0 rgba(255, 255, 255, 0.7);
 }
 
 .dark.ui-neumorphic .App > div.fixed {
   box-shadow: 5px 0 16px rgba(5, 9, 17, 0.55);
 }
 
-/* Sidebar nav links: active = embossed (raised) + left indicator pill, hover = debossed (inset) */
+/* Sidebar nav links: active = embossed (convex pillow) + gradient indicator pill, hover = debossed (concave well) */
 .ui-neumorphic .App > div.fixed a[aria-current="page"] {
   position: relative;
-  background-color: var(--neu-surface) !important;
+  background: var(--neu-grad-raised) !important;
   box-shadow: var(--neu-raised-sm) !important;
   border-color: transparent !important;
   border-left: none !important;
@@ -107,7 +134,7 @@
   bottom: 22%;
   width: 3.5px;
   border-radius: 9999px;
-  background: var(--maincolor, #334155);
+  background: var(--neu-accent-grad);
 }
 
 .dark.ui-neumorphic .App > div.fixed a[aria-current="page"]::before {
@@ -131,7 +158,7 @@
 
 .ui-neumorphic .App > div.fixed .flex-1 a:not([aria-current="page"]):hover,
 .ui-neumorphic .App > div.fixed .flex-1 button:hover {
-  background-color: var(--neu-surface) !important;
+  background: var(--neu-grad-inset) !important;
   box-shadow: var(--neu-inset-sm) !important;
   border-color: transparent !important;
 }
@@ -168,14 +195,14 @@
 }
 
 /* ---------- Elevated Cards & Panels (including opacity variants) ---------- */
-.ui-neumorphic main div.bg-white:not(.neu-checkbox),
+.ui-neumorphic main div.bg-white:not(.neu-checkbox):not(.neu-table-card):not(.neu-table-wrapper):not(.neu-table-pagination),
 .ui-neumorphic main div.bg-white\/95:not(.neu-checkbox),
 .ui-neumorphic main div.bg-white\/90:not(.neu-checkbox),
 .ui-neumorphic main div.bg-white\/80:not(.neu-checkbox),
 .ui-neumorphic main section.bg-white,
 .ui-neumorphic main article.bg-white,
-.ui-neumorphic main div.bg-surface:not(.rounded-b-xl),
-.dark.ui-neumorphic main div.dark\:bg-slate-900:not(.neu-checkbox),
+.ui-neumorphic main div.bg-surface:not(.rounded-b-xl):not(.neu-table-card):not(.neu-table-wrapper),
+.dark.ui-neumorphic main div.dark\:bg-slate-900:not(.neu-checkbox):not(.neu-table-card):not(.neu-table-wrapper):not(.neu-table-pagination),
 .dark.ui-neumorphic main div.dark\:bg-slate-900\/95:not(.neu-checkbox),
 .dark.ui-neumorphic main div.dark\:bg-slate-900\/90:not(.neu-checkbox),
 .dark.ui-neumorphic main div.dark\:bg-slate-900\/85:not(.neu-checkbox),
@@ -183,7 +210,7 @@
 .dark.ui-neumorphic main div.dark\:bg-slate-900\/70:not(.neu-checkbox),
 .dark.ui-neumorphic main section.dark\:bg-slate-900,
 .dark.ui-neumorphic main article.dark\:bg-slate-900 {
-  background-color: var(--neu-surface) !important;
+  background: var(--neu-grad-raised) !important;
   box-shadow: var(--neu-raised);
   border-color: var(--neu-border) !important;
 }
@@ -240,7 +267,7 @@
 .ui-neumorphic main table td > div.bg-white,
 .ui-neumorphic main table td > div.bg-surface,
 .dark.ui-neumorphic main table td > div.dark\:bg-slate-900 {
-  background-color: transparent !important;
+  background: transparent !important;
 }
 
 /* Custom DataTable Checkboxes: crisp visible outline & recessed cavity (never white glowing blob) */
@@ -270,10 +297,14 @@
   border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
-/* Circular gauge centers & inner badges stay flush/inset inside cards */
+/* Circular gauge outer ring (raised donut) & inner cavity (recessed well) matching Soft UI Kit */
+.ui-neumorphic main div.neu-gauge-outer {
+  box-shadow: var(--neu-raised-sm);
+}
+
 .ui-neumorphic main div.neu-gauge-center,
 .dark.ui-neumorphic main div.neu-gauge-center {
-  background-color: var(--neu-surface) !important;
+  background: var(--neu-grad-inset) !important;
   box-shadow: var(--neu-inset-sm) !important;
   border: none !important;
 }
@@ -340,11 +371,11 @@
   background-color: var(--neu-surface) !important;
 }
 
-/* ---------- Inputs, Textareas & Selects (Recessed Cavity) ---------- */
+/* ---------- Inputs, Textareas & Selects (Sculpted Concave Cavity) ---------- */
 .ui-neumorphic main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
 .ui-neumorphic main textarea,
 .ui-neumorphic main select {
-  background-color: var(--neu-surface) !important;
+  background: var(--neu-grad-inset) !important;
   border-color: transparent !important;
   box-shadow: var(--neu-inset-sm) !important;
 }
@@ -379,47 +410,81 @@
 }
 
 /* ---------- Colored Primary / Toggle Buttons (Budget On, etc.) ---------- */
-.ui-neumorphic main button.bg-indigo-600,
-.ui-neumorphic main button.bg-\(--accent\) {
-  border-color: transparent !important;
-  box-shadow:
-    3px 3px 8px color-mix(in srgb, var(--maincolor, #334155) 30%, transparent),
-    -2px -2px 6px rgba(255, 255, 255, 0.72);
-}
-
 .dark.ui-neumorphic main button.bg-indigo-600,
 .dark.ui-neumorphic main button.bg-\(--accent\) {
+  background: var(--neu-accent-grad) !important;
+  border-color: transparent !important;
   box-shadow:
-    3px 3px 8px rgba(5, 9, 17, 0.65),
-    -2px -2px 5px color-mix(in srgb, var(--maincolor, #334155) 45%, transparent);
+    4px 4px 10px rgba(5, 9, 17, 0.7),
+    -2px -2px 6px color-mix(in srgb, var(--maincolor, #334155) 45%, transparent),
+    inset 1px 1px 1px rgba(255, 255, 255, 0.16);
 }
 
 /* ---------- Secondary / Neutral Buttons ---------- */
 .ui-neumorphic main button.bg-slate-100:not(.neu-theme-track),
 .ui-neumorphic main button.border-slate-300,
+.ui-neumorphic main button.bg-white:not(.neu-checkbox),
 .dark.ui-neumorphic main button.dark\:bg-slate-800:not(.neu-theme-track),
 .dark.ui-neumorphic main button.dark\:border-slate-700 {
-  background-color: var(--neu-surface) !important;
-  border-color: transparent !important;
+  background: var(--neu-grad-raised) !important;
+  border-color: var(--neu-border) !important;
   box-shadow: var(--neu-raised-sm);
+}
+
+.ui-neumorphic main button.bg-slate-100:not(.neu-theme-track):hover,
+.ui-neumorphic main button.border-slate-300:hover,
+.ui-neumorphic main button.bg-white:not(.neu-checkbox):hover,
+.dark.ui-neumorphic main button.dark\:bg-slate-800:not(.neu-theme-track):hover,
+.dark.ui-neumorphic main button.dark\:border-slate-700:hover {
+  box-shadow: var(--neu-raised);
 }
 
 .ui-neumorphic main button.bg-slate-100:not(.neu-theme-track):active,
 .ui-neumorphic main button.border-slate-300:active,
+.ui-neumorphic main button.bg-white:not(.neu-checkbox):active,
 .dark.ui-neumorphic main button.dark\:bg-slate-800:not(.neu-theme-track):active,
 .dark.ui-neumorphic main button.dark\:border-slate-700:active {
+  background: var(--neu-grad-inset) !important;
   box-shadow: var(--neu-inset-sm);
+}
+
+/* Keep buttons inside dark header bars (.shake-box) crisp without white halo bleeding */
+.ui-neumorphic main .shake-box button.bg-white {
+  background-color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22) !important;
 }
 
 /* ---------- Theme Toggle blends seamlessly into neumorphic navbar ---------- */
 .ui-neumorphic .neu-theme-track {
-  background: var(--neu-bg);
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-border);
   box-shadow: var(--neu-inset-sm);
 }
 
 .ui-neumorphic .neu-theme-thumb {
-  background: var(--neu-surface);
-  box-shadow: var(--neu-raised-sm);
+  background: linear-gradient(145deg, #ffffff, #e9ecf3);
+  box-shadow:
+    2px 2px 5px rgba(170, 177, 192, 0.5),
+    -1.5px -1.5px 4px rgba(255, 255, 255, 0.95);
+}
+
+.dark.ui-neumorphic .neu-theme-thumb {
+  background: linear-gradient(145deg, #212c40, #151c29);
+  box-shadow:
+    2px 2px 5px rgba(5, 9, 17, 0.72),
+    -1.5px -1.5px 4px rgba(52, 68, 99, 0.35);
+}
+
+/* Subtle glossy gradient bevel on primary colored pill buttons & active toggles */
+.ui-neumorphic main button.bg-indigo-600,
+.ui-neumorphic main button.bg-\(--accent\) {
+  background: var(--neu-accent-grad) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  box-shadow:
+    5px 5px 12px color-mix(in srgb, var(--maincolor, #334155) 36%, transparent),
+    -3px -3px 9px rgba(255, 255, 255, 0.95),
+    inset 1px 1px 1.5px rgba(255, 255, 255, 0.32);
 }
 
 /* ---------- Subtle Inset Footer Divider ---------- */

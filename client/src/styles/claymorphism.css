@@ -1,0 +1,333 @@
+/* ==========================================================================
+   Accusoft — Global Claymorphism Theme Layer (activated via .ui-claymorphic)
+   Classic & Neumorphism modes are 100% unaffected when .ui-claymorphic is absent.
+   Signature Clay recipe: soft matte canvas + puffy floating cards with
+   1 soft outer drop shadow + opposing inner highlight (top) & depth (bottom).
+   Supports both Light and Dark modes with zero JS overhead.
+   ========================================================================== */
+
+.ui-claymorphic {
+  --clay-bg: #eef2f8;
+  --clay-surface: #ffffff;
+  --clay-surface-tint: #f8faff;
+  --clay-border: rgba(255, 255, 255, 0.9);
+  --clay-divider: rgba(148, 163, 184, 0.22);
+
+  /* Puffy 3D clay elevation */
+  --clay-card:
+    0 12px 26px -6px rgba(100, 116, 139, 0.16),
+    inset 0 -5px 10px rgba(148, 163, 184, 0.22),
+    inset 0 4px 8px rgba(255, 255, 255, 0.95);
+  --clay-card-hover:
+    0 16px 32px -6px rgba(100, 116, 139, 0.22),
+    inset 0 -6px 12px rgba(148, 163, 184, 0.26),
+    inset 0 4px 10px rgba(255, 255, 255, 1);
+  --clay-pill:
+    0 6px 14px -4px rgba(100, 116, 139, 0.18),
+    inset 0 -3px 6px rgba(148, 163, 184, 0.22),
+    inset 0 3px 6px rgba(255, 255, 255, 0.96);
+  --clay-inset:
+    inset 0 3px 7px rgba(100, 116, 139, 0.18),
+    inset 0 -2px 5px rgba(255, 255, 255, 0.92);
+  --clay-accent-grad: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--maincolor, #334155) 82%, #ffffff) 0%,
+    var(--maincolor, #334155) 100%
+  );
+
+  --theme-page: var(--clay-bg);
+  --theme-surface: var(--clay-surface);
+  --theme-border: var(--clay-divider);
+  --cardBackground: var(--clay-surface);
+}
+
+.dark.ui-claymorphic {
+  --clay-bg: #131926;
+  --clay-surface: #1e2738;
+  --clay-surface-tint: #232d40;
+  --clay-border: rgba(255, 255, 255, 0.08);
+  --clay-divider: rgba(255, 255, 255, 0.08);
+
+  --clay-card:
+    0 14px 28px -6px rgba(3, 7, 15, 0.58),
+    inset 0 -5px 12px rgba(3, 7, 15, 0.45),
+    inset 0 4px 8px rgba(148, 163, 184, 0.12);
+  --clay-card-hover:
+    0 18px 36px -6px rgba(3, 7, 15, 0.68),
+    inset 0 -6px 14px rgba(3, 7, 15, 0.52),
+    inset 0 4px 10px rgba(148, 163, 184, 0.16);
+  --clay-pill:
+    0 8px 16px -4px rgba(3, 7, 15, 0.52),
+    inset 0 -3px 7px rgba(3, 7, 15, 0.42),
+    inset 0 3px 6px rgba(148, 163, 184, 0.14);
+  --clay-inset:
+    inset 0 3px 8px rgba(3, 7, 15, 0.55),
+    inset 0 -2px 5px rgba(148, 163, 184, 0.08);
+
+  --theme-page: var(--clay-bg);
+  --theme-surface: var(--clay-surface);
+  --theme-border: var(--clay-divider);
+  --cardBackground: var(--clay-surface);
+}
+
+/* ---------- Core App Shell (Page, Main, Navbar, Sidebar) ---------- */
+.ui-claymorphic body,
+.ui-claymorphic main,
+.ui-claymorphic main .min-h-screen {
+  background-color: var(--clay-bg) !important;
+}
+
+.ui-claymorphic nav {
+  background-color: var(--clay-surface) !important;
+  backdrop-filter: none !important;
+  border-bottom-color: transparent !important;
+  box-shadow:
+    0 8px 20px -8px rgba(100, 116, 139, 0.16),
+    inset 0 -3px 6px rgba(148, 163, 184, 0.14);
+}
+
+.dark.ui-claymorphic nav {
+  box-shadow:
+    0 10px 24px -8px rgba(3, 7, 15, 0.6),
+    inset 0 -2px 6px rgba(3, 7, 15, 0.35);
+}
+
+.ui-claymorphic .App > div.fixed {
+  background-color: var(--clay-surface) !important;
+  border-right-color: transparent !important;
+  box-shadow:
+    8px 0 24px -8px rgba(100, 116, 139, 0.16),
+    inset -4px 0 8px rgba(148, 163, 184, 0.12);
+}
+
+.dark.ui-claymorphic .App > div.fixed {
+  box-shadow:
+    8px 0 26px -8px rgba(3, 7, 15, 0.62),
+    inset -3px 0 8px rgba(3, 7, 15, 0.35);
+}
+
+/* Sidebar active link = puffy clay pillow cushion */
+.ui-claymorphic .App > div.fixed a[aria-current="page"] {
+  border-radius: 16px !important;
+  border-left: none !important;
+  background: var(--clay-surface-tint) !important;
+  box-shadow: var(--clay-pill) !important;
+}
+
+.dark.ui-claymorphic .App > div.fixed a[aria-current="page"] {
+  color: #f8fafc !important;
+  background: var(--clay-surface-tint) !important;
+}
+
+.ui-claymorphic .App > div.fixed .flex-1 a:not([aria-current="page"]):hover,
+.ui-claymorphic .App > div.fixed .flex-1 button:hover {
+  border-radius: 14px;
+  background-color: var(--clay-bg) !important;
+  box-shadow: var(--clay-inset) !important;
+}
+
+/* Sidebar Logout button = puffy rose clay cushion */
+.ui-claymorphic .App > div.fixed .neu-logout-btn {
+  border-radius: 16px !important;
+  border-color: transparent !important;
+  background: linear-gradient(180deg, #fff5f6, #ffe4e8) !important;
+  box-shadow:
+    0 8px 16px -6px rgba(225, 29, 72, 0.2),
+    inset 0 -3px 6px rgba(225, 29, 72, 0.16),
+    inset 0 3px 6px rgba(255, 255, 255, 0.95) !important;
+}
+
+.dark.ui-claymorphic .App > div.fixed .neu-logout-btn {
+  background: linear-gradient(180deg, rgba(190, 18, 60, 0.26), rgba(136, 19, 55, 0.22)) !important;
+  box-shadow:
+    0 8px 16px -6px rgba(3, 7, 15, 0.55),
+    inset 0 -3px 6px rgba(3, 7, 15, 0.4),
+    inset 0 2px 5px rgba(251, 113, 133, 0.18) !important;
+}
+
+/* ---------- Puffy Elevated Cards ---------- */
+.ui-claymorphic main div.bg-white:not(.neu-checkbox):not(.neu-table-card):not(.neu-table-wrapper):not(.neu-table-pagination),
+.ui-claymorphic main div.bg-white\/95:not(.neu-checkbox),
+.ui-claymorphic main div.bg-white\/90:not(.neu-checkbox),
+.ui-claymorphic main div.bg-white\/80:not(.neu-checkbox),
+.ui-claymorphic main section.bg-white,
+.ui-claymorphic main article.bg-white,
+.ui-claymorphic main div.bg-surface:not(.rounded-b-xl):not(.neu-table-card):not(.neu-table-wrapper),
+.dark.ui-claymorphic main div.dark\:bg-slate-900:not(.neu-checkbox):not(.neu-table-card):not(.neu-table-wrapper):not(.neu-table-pagination),
+.dark.ui-claymorphic main div.dark\:bg-slate-900\/95:not(.neu-checkbox),
+.dark.ui-claymorphic main div.dark\:bg-slate-900\/90:not(.neu-checkbox),
+.dark.ui-claymorphic main div.dark\:bg-slate-900\/85:not(.neu-checkbox),
+.dark.ui-claymorphic main div.dark\:bg-slate-900\/80:not(.neu-checkbox),
+.dark.ui-claymorphic main div.dark\:bg-slate-900\/70:not(.neu-checkbox),
+.dark.ui-claymorphic main section.dark\:bg-slate-900,
+.dark.ui-claymorphic main article.dark\:bg-slate-900 {
+  background-color: var(--clay-surface) !important;
+  border-color: var(--clay-border) !important;
+  border-radius: 22px;
+  box-shadow: var(--clay-card);
+}
+
+.ui-claymorphic main div.bg-white.hover\:shadow-lg:hover,
+.ui-claymorphic main div.bg-white\/95.hover\:shadow-md:hover,
+.dark.ui-claymorphic main div.dark\:bg-slate-900.hover\:shadow-lg:hover,
+.dark.ui-claymorphic main div.dark\:bg-slate-900\/85.hover\:shadow-md:hover {
+  box-shadow: var(--clay-card-hover);
+}
+
+/* ---------- Table Containers (clean downward-only shadow, zero inner bleed on dark <thead>) ---------- */
+.ui-claymorphic main div.bg-surface.rounded-b-xl,
+.ui-claymorphic main .neu-table-card {
+  background-color: var(--clay-surface) !important;
+  border-color: var(--clay-border) !important;
+  box-shadow: 0 12px 24px -8px rgba(100, 116, 139, 0.18) !important;
+}
+
+.dark.ui-claymorphic main div.bg-surface.rounded-b-xl,
+.dark.ui-claymorphic main .neu-table-card {
+  box-shadow: 0 14px 28px -8px rgba(3, 7, 15, 0.62) !important;
+}
+
+.ui-claymorphic main .neu-table-wrapper,
+.ui-claymorphic main .neu-table-wrapper > div,
+.ui-claymorphic main .neu-table-pagination,
+.ui-claymorphic main table div.bg-white,
+.ui-claymorphic main table div.bg-surface,
+.dark.ui-claymorphic main .neu-table-wrapper,
+.dark.ui-claymorphic main .neu-table-wrapper > div,
+.dark.ui-claymorphic main .neu-table-pagination,
+.dark.ui-claymorphic main table div.dark\:bg-slate-900,
+.dark.ui-claymorphic main table div.dark\:bg-slate-900\/80 {
+  box-shadow: none !important;
+}
+
+.ui-claymorphic main table td > div.bg-white,
+.ui-claymorphic main table td > div.bg-surface,
+.dark.ui-claymorphic main table td > div.dark\:bg-slate-900 {
+  background: transparent !important;
+}
+
+.ui-claymorphic main .neu-table-pagination,
+.dark.ui-claymorphic main .neu-table-pagination {
+  background-color: var(--clay-surface) !important;
+  border-color: var(--clay-divider) !important;
+}
+
+/* ---------- Inputs, Textareas & Selects (Soft Recessed Clay Wells) ---------- */
+.ui-claymorphic main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+.ui-claymorphic main textarea,
+.ui-claymorphic main select {
+  background-color: var(--clay-bg) !important;
+  border-color: transparent !important;
+  border-radius: 14px;
+  box-shadow: var(--clay-inset) !important;
+}
+
+/* ---------- Puffy Primary / Accent Buttons ---------- */
+.ui-claymorphic main button.bg-\(--accent\),
+.ui-claymorphic main button.bg-indigo-600 {
+  background: var(--clay-accent-grad) !important;
+  border-color: transparent !important;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 18px -4px color-mix(in srgb, var(--maincolor, #334155) 45%, transparent),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.2),
+    inset 0 3px 5px rgba(255, 255, 255, 0.28) !important;
+}
+
+.ui-claymorphic main button.bg-\(--accent\):active,
+.ui-claymorphic main button.bg-indigo-600:active {
+  transform: scale(0.97);
+  box-shadow:
+    0 4px 10px -4px color-mix(in srgb, var(--maincolor, #334155) 40%, transparent),
+    inset 0 3px 6px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* ---------- Secondary / Neutral Clay Buttons ---------- */
+.ui-claymorphic main button.bg-slate-100:not(.neu-theme-track),
+.ui-claymorphic main button.border-slate-300,
+.ui-claymorphic main button.bg-white:not(.neu-checkbox),
+.dark.ui-claymorphic main button.dark\:bg-slate-800:not(.neu-theme-track),
+.dark.ui-claymorphic main button.dark\:border-slate-700 {
+  background-color: var(--clay-surface) !important;
+  border-color: var(--clay-border) !important;
+  border-radius: 14px;
+  box-shadow: var(--clay-pill);
+}
+
+.ui-claymorphic main button.bg-slate-100:not(.neu-theme-track):active,
+.ui-claymorphic main button.border-slate-300:active,
+.ui-claymorphic main button.bg-white:not(.neu-checkbox):active,
+.dark.ui-claymorphic main button.dark\:bg-slate-800:not(.neu-theme-track):active,
+.dark.ui-claymorphic main button.dark\:border-slate-700:active {
+  box-shadow: var(--clay-inset);
+}
+
+/* ---------- Segmented Controls, Select Triggers & Circular Gauges ---------- */
+.ui-claymorphic .neu-select-trigger {
+  background-color: var(--clay-surface) !important;
+  border-color: var(--clay-border) !important;
+  border-radius: 14px;
+  box-shadow: var(--clay-pill) !important;
+}
+
+.ui-claymorphic .neu-select-menu,
+.ui-claymorphic nav div.absolute.bg-white,
+.dark.ui-claymorphic nav div.absolute.dark\:bg-slate-900 {
+  background-color: var(--clay-surface) !important;
+  border-color: var(--clay-border) !important;
+  border-radius: 20px;
+  box-shadow: var(--clay-card-hover) !important;
+  backdrop-filter: none !important;
+}
+
+.ui-claymorphic .neu-segmented-track,
+.ui-claymorphic main div.bg-slate-100.p-0\.5,
+.ui-claymorphic main div.bg-slate-100.p-1,
+.dark.ui-claymorphic main div.dark\:bg-slate-800\/90.p-1 {
+  background-color: var(--clay-bg) !important;
+  border-color: transparent !important;
+  border-radius: 14px;
+  box-shadow: var(--clay-inset) !important;
+}
+
+.ui-claymorphic .neu-segmented-active,
+.ui-claymorphic main div.bg-slate-100.p-0\.5 > button.bg-white,
+.ui-claymorphic main div.bg-slate-100.p-1 > button.bg-white,
+.dark.ui-claymorphic main div.dark\:bg-slate-800\/90.p-1 > button.dark\:bg-slate-900 {
+  background-color: var(--clay-surface) !important;
+  border-radius: 11px;
+  box-shadow: var(--clay-pill) !important;
+}
+
+.ui-claymorphic main div.neu-gauge-outer {
+  box-shadow: var(--clay-pill);
+}
+
+.ui-claymorphic main div.neu-gauge-center,
+.dark.ui-claymorphic main div.neu-gauge-center {
+  background-color: var(--clay-surface) !important;
+  box-shadow: var(--clay-inset) !important;
+  border: none !important;
+}
+
+/* ---------- Theme Toggle blends into Clay navbar ---------- */
+.ui-claymorphic .neu-theme-track {
+  background: var(--clay-bg);
+  border: 1px solid var(--clay-border);
+  box-shadow: var(--clay-inset);
+}
+
+.ui-claymorphic .neu-theme-thumb {
+  background: var(--clay-surface);
+  box-shadow: var(--clay-pill);
+}
+
+/* Print safety */
+@media print {
+  .ui-claymorphic body,
+  .ui-claymorphic main,
+  .ui-claymorphic main div {
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+}

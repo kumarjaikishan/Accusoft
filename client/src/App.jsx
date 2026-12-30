@@ -62,6 +62,7 @@ function App({ splashActive = false }) {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", mode === "dark");
     document.documentElement.classList.toggle("ui-neumorphic", uiStyle === "neumorphism");
+    document.documentElement.classList.toggle("ui-claymorphic", uiStyle === "claymorphism");
     if (mainColor) {
       document.documentElement.style.setProperty("--maincolor", mainColor);
     }

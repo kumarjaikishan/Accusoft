@@ -17,7 +17,10 @@ Whenever working on this project, the AI agent **MUST ALWAYS read and consult th
 
 2. **Full-Stack Architecture Patterns**:
    - **Frontend**: React 19 + Vite + Tailwind CSS v4 + Redux Toolkit (`react-redux`, `redux-persist`) + Framer Motion + Lucide React + Sonner (toasts).
-   - **Backend**: Node.js + Express 5 + Mongoose 9 + JWT authentication + Cloudinary + Helmet + Bcrypt.
+   - **Backend (Dual-Backend Parity)**:
+     - **Node.js**: Express 5 + Mongoose 9 + JWT authentication + Cloudinary + Helmet + Bcrypt (`server/`).
+     - **Rust**: Axum + MongoDB driver + Tokio + JWT + Rustls + Bcrypt (`server-rust/`).
+     - **Mandatory Dual-Backend Rule**: **Every** backend change — new endpoint, bug fix, validation tweak, middleware/auth rule, DB schema/query change, or response format update — **MUST be implemented in BOTH `server/` (Node.js) AND `server-rust/` (Rust) in the same task** so both servers always maintain 100% API, status-code, auth, and security parity. Never update one backend without updating the other (unless the user explicitly says to change only one).
    - **State Persistence**: Theme mode (`light`/`dark`) and user login state are managed in Redux (`Frontend/src/store/`).
 
 3. **Styling & UI Aesthetics**:

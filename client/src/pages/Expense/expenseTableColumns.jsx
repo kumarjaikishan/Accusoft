@@ -68,18 +68,20 @@ const getDesktopColumns = ({ setDataForEdit, deleteExpense, paginationContext, s
   {
     name: 'Action',
     cell: (row) => (
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         <button
+          type="button"
           title="Edit"
           onClick={() => setDataForEdit(row)}
-          className="p-1.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-all duration-200"
+          className="p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:bg-sky-500/12 hover:text-sky-600 dark:hover:bg-sky-400/12 dark:hover:text-sky-300 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50 transition-colors duration-150 cursor-pointer"
         >
           <Pencil size={14} />
         </button>
         <button
+          type="button"
           title="Delete"
           onClick={() => deleteExpense(row._id)}
-          className="p-1.5 rounded bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white transition-all duration-200"
+          className="p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:bg-rose-500/12 hover:text-rose-600 dark:hover:bg-rose-400/12 dark:hover:text-rose-400 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50 transition-colors duration-150 cursor-pointer"
         >
           <Trash2 size={14} />
         </button>
@@ -138,16 +140,18 @@ const getMobileColumns = ({ setDataForEdit, deleteExpense, paginationContext, se
     cell: (row) => (
       <div className="flex items-center gap-1">
         <button
+          type="button"
           title="Edit"
           onClick={() => setDataForEdit(row)}
-          className="p-1 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white transition-all duration-200"
+          className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:bg-sky-500/12 hover:text-sky-600 dark:hover:bg-sky-400/12 dark:hover:text-sky-300 active:scale-[0.95] transition-colors duration-150 cursor-pointer"
         >
           <Pencil size={13} />
         </button>
         <button
+          type="button"
           title="Delete"
           onClick={() => deleteExpense(row._id)}
-          className="p-1 rounded bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-600 hover:text-white transition-all duration-200"
+          className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:bg-rose-500/12 hover:text-rose-600 dark:hover:bg-rose-400/12 dark:hover:text-rose-400 active:scale-[0.95] transition-colors duration-150 cursor-pointer"
         >
           <Trash2 size={13} />
         </button>

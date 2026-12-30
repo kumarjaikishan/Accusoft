@@ -23,7 +23,8 @@ const themeSlice = createSlice({
             localStorage.setItem("mainColor", state.mainColor);
         },
         setUiStyle: (state, action) => {
-            state.uiStyle = action.payload === "neumorphism" ? "neumorphism" : "classic";
+            const allowed = ["classic", "neumorphism", "claymorphism"];
+            state.uiStyle = allowed.includes(action.payload) ? action.payload : "classic";
             localStorage.setItem("uiStyle", state.uiStyle);
         }
     }

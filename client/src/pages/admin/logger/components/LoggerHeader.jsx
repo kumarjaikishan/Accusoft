@@ -1,51 +1,67 @@
 import React from 'react';
-import { Activity, Play, RefreshCw, Download, Trash2 } from 'lucide-react';
+import { Play, RefreshCw, Download, Trash2 } from 'lucide-react';
 
-const LoggerHeader = ({ onRunTestCall, onLoadLogs, onExportJSON, onClearLogs, testLoading }) => {
+const LoggerHeader = ({ onRunTestCall, onLoadLogs, onExportJSON, onClearLogs, testLoading, hasLogs }) => {
     return (
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-gray-200/80 dark:border-white/10 shadow-sm">
-            <div>
-                <div className="flex items-center gap-2">
-                    <Activity className="text-indigo-600 dark:text-indigo-400" size={24} />
-                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight">API Performance Logs</h1>
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                    <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                        API Telemetry Logs
+                    </h1>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+                        Browser session
+                    </span>
                 </div>
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Real-time diagnostic metrics, request execution times, and endpoint telemetry.
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-normal">
+                    Request timings, HTTP status codes, and latency distribution captured from admin API calls.
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
+                    type="button"
                     onClick={onRunTestCall}
                     disabled={testLoading}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900 border border-indigo-200 dark:border-indigo-800 transition whitespace-nowrap cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-(--accent) text-white hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-ring) transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                 >
-                    <Play size={13} className={testLoading ? 'animate-spin' : ''} />
-                    <span>Ping Test API</span>
+                    <Play size={12} className={testLoading ? 'animate-pulse' : ''} />
+                    <span>{testLoading ? 'Pinging...' : 'Ping API'}</span>
                 </button>
+
                 <button
+                    type="button"
                     onClick={onLoadLogs}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-gray-700 dark:text-gray-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-gray-200 dark:border-white/10 transition whitespace-nowrap cursor-pointer"
+                    title="Reload logs"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-ring) transition cursor-pointer"
                 >
-                    <RefreshCw size={13} />
-                    <span>Refresh</span>
+                    <RefreshCw size={12} />
+                    <span className="hidden sm:inline">Refresh</span>
                 </button>
+
                 <button
+                    type="button"
                     onClick={onExportJSON}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 text-gray-700 dark:text-gray-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-gray-200 dark:border-white/10 transition whitespace-nowrap cursor-pointer"
+                    disabled={!hasLogs}
+                    title="Export logs as JSON"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent-ring) transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                 >
-                    <Download size={13} />
-                    <span>Export</span>
+                    <Download size={12} />
+                    <span className="hidden sm:inline">Export</span>
                 </button>
+
                 <button
+                    type="button"
                     onClick={onClearLogs}
-                    className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900 border border-rose-200 dark:border-rose-800 transition whitespace-nowrap cursor-pointer"
+                    disabled={!hasLogs}
+                    title="Clear locally saved logs"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border border-rose-200/80 dark:border-rose-900/60 bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                 >
-                    <Trash2 size={13} />
-                    <span>Reset Logs</span>
+                    <Trash2 size={12} />
+                    <span className="hidden sm:inline">Clear</span>
                 </button>
             </div>
-        </div>
+        </header>
     );
 };
 

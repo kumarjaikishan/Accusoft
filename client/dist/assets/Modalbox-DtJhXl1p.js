@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-CbXtAM7H.js";import{d as t}from"./redux-iNUvM_K6.js";import{t as n}from"./vendor-CF9e-ViQ.js";import{ln as r}from"./ui-C7-DptpJ.js";var i=e(t(),1),a=e(r(),1),o=n(),s=({open:e,onClose:t,children:n,shadow:r=!0})=>((0,i.useEffect)(()=>{if(e){let e=window.innerWidth-document.documentElement.clientWidth;return document.body.style.overflowY=`hidden`,document.body.style.paddingRight=`${e}px`,()=>{setTimeout(()=>{document.body.style.overflowY=`scroll`,document.body.style.paddingRight=`0px`},100)}}},[e]),e?(0,a.createPortal)((0,o.jsx)(`div`,{onClick:t,className:`\r
+        fixed inset-0 z-1000 \r
+        bg-black/50 backdrop-blur-[5px]\r
+        flex items-center justify-center animate-in fade-in duration-200\r
+      `,children:(0,o.jsx)(`div`,{onClick:e=>e.stopPropagation(),className:`relative bg-transparent rounded-[20px] modalboxe transition-all animate-in zoom-in-95 fade-in duration-200`,style:r?{boxShadow:`0 20px 45px rgba(15, 23, 42, 0.32)`}:void 0,children:n})}),document.body):null);export{s as t};

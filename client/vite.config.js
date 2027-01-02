@@ -30,7 +30,9 @@ export default defineConfig({
       algorithm: "gzip",
       ext: ".gz",
       threshold: 1024,
-      filter: (file) => !file.endsWith("sw.js"),
+      filter: (file) =>
+        /\.(js|mjs|css|html|svg|json|webmanifest|txt)$/i.test(file) &&
+        !file.endsWith("sw.js"),
     }),
     swBuildStampPlugin(),
   ],
@@ -52,7 +54,7 @@ export default defineConfig({
     target: "esnext",
     chunkSizeWarningLimit: 600,
     cssCodeSplit: true,
-    minify: "esbuild",
+    minify: "oxc",
     rollupOptions: {
       output: {
         manualChunks(id) {

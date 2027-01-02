@@ -1,83 +1,101 @@
 import React from 'react';
-import { Server } from 'lucide-react';
 import MethodBadge from './badges/MethodBadge';
 
 const LogEndpointSidebar = ({
     filteredGroupedEndpoints,
     activeKey,
     setActiveKey,
-    totalLogsCount
+    totalLogsCount,
 }) => {
     return (
-        <div className="lg:col-span-4 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-gray-200/80 dark:border-white/10 shadow-sm space-y-3">
-            <div className="flex justify-between items-center pb-2 border-b border-gray-100 dark:border-white/5">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Endpoints</h3>
-                <span className="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 px-2 py-0.5 rounded-full font-bold">
+        <aside className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200/80 dark:border-slate-800 flex flex-col">
+            <div className="px-3.5 py-2 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/60">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Endpoints
+                </span>
+                <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                     {filteredGroupedEndpoints.length}
                 </span>
             </div>
 
-            <div className="space-y-1.5 max-h-125 overflow-y-auto pr-1">
+            <div className="max-h-64 lg:max-h-[560px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70 thin-scrollbar">
                 <button
+                    type="button"
                     onClick={() => setActiveKey('ALL')}
-                    className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between cursor-pointer ${
+                    className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer relative ${
                         activeKey === 'ALL'
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
-                            : 'bg-slate-50 dark:bg-slate-800/60 border-gray-100 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            ? 'bg-(--accent-soft) text-slate-900 dark:text-slate-100'
+                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                     }`}
                 >
-                    <div className="flex items-center gap-2">
-                        <Server size={16} />
-                        <span className="font-semibold text-sm">All Endpoints</span>
-                    </div>
-                    <span
-                        className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                            activeKey === 'ALL' ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300'
-                        }`}
-                    >
+                    {activeKey === 'ALL' && (
+                        <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-(--accent)" />
+                    )}
+                    <span className="text-xs font-medium">All endpoints</span>
+                    <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                         {totalLogsCount}
                     </span>
                 </button>
 
                 {filteredGroupedEndpoints.map((group) => {
                     const isActive = activeKey === group.key;
+                    const avgColor =
+                        group.avgMs > 500
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : group.avgMs > 200
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-emerald-600 dark:text-emerald-400';
+
                     return (
                         <button
                             key={group.key}
+                            type="button"
                             onClick={() => setActiveKey(group.key)}
-                            className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${
+                            className={`w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer relative ${
                                 isActive
-                                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
-                                    : 'bg-slate-50 dark:bg-slate-800/60 border-gray-100 dark:border-white/5 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    ? 'bg-(--accent-soft) text-slate-900 dark:text-slate-100'
+                                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                             }`}
                         >
-                            <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2 mb-1">
+                            {isActive && (
+                                <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-(--accent)" />
+                            )}
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
                                     <MethodBadge method={group.method} />
-                                    <span className="font-mono text-xs font-semibold truncate block" title={group.endpoint}>
+                                    <span className="font-mono text-xs truncate" title={group.endpoint}>
                                         /{group.endpoint}
                                     </span>
                                 </div>
-                                <div className={`text-[11px] ${isActive ? 'text-indigo-100' : 'text-gray-500 dark:text-gray-400'}`}>
-                                    Avg: {group.avgMs} ms
-                                </div>
+                                <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                                    {group.count}
+                                </span>
                             </div>
-                            <span
-                                className={`text-xs px-2 py-0.5 rounded-full font-bold ${
-                                    isActive ? 'bg-white/20 text-white' : 'bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300'
-                                }`}
-                            >
-                                {group.count}
-                            </span>
+                            <div className="flex items-center justify-between mt-1 pl-0.5 text-[11px] tabular-nums">
+                                <span className={`font-mono ${avgColor}`}>
+                                    avg {group.avgMs} ms
+                                </span>
+                                {group.errorCount > 0 ? (
+                                    <span className="text-rose-600 dark:text-rose-400 font-medium">
+                                        {group.errorCount} err
+                                    </span>
+                                ) : (
+                                    <span className="text-slate-400 font-mono">
+                                        max {group.maxMs} ms
+                                    </span>
+                                )}
+                            </div>
                         </button>
                     );
                 })}
 
                 {filteredGroupedEndpoints.length === 0 && (
-                    <p className="text-xs text-center py-6 text-gray-400">No matching endpoints found</p>
+                    <div className="px-3.5 py-8 text-center text-xs text-slate-400">
+                        No endpoints match this filter.
+                    </div>
                 )}
             </div>
-        </div>
+        </aside>
     );
 };
 

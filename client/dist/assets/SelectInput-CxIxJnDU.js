@@ -1,0 +1,22 @@
+import{n as e}from"./rolldown-runtime-CbXtAM7H.js";import{d as t}from"./redux-iNUvM_K6.js";import{t as n}from"./vendor-CF9e-ViQ.js";import{Bt as r,zt as i}from"./ui-C7-DptpJ.js";var a=e(t(),1),o=n(),s=(0,a.forwardRef)(({label:e,id:t,name:n,value:s,onChange:c,options:l=[],placeholder:u=`Select option...`,disabled:d=!1,required:f=!1,error:p,helperText:m,placement:h=`bottom`,className:g=``,containerClassName:_=``,menuClassName:v=``,size:y=`md`,children:b,...x},S)=>{let[C,w]=(0,a.useState)(!1),T=(0,a.useRef)(null),E=(0,a.useMemo)(()=>{if(Array.isArray(l)&&l.length>0)return l.map(e=>typeof e==`object`&&e?{value:e.value===void 0?e._id:e.value,label:e.label===void 0?e.name||e.ledger||String(e.value):e.label}:{value:e,label:String(e)});if(b){let e=[];return a.Children.forEach(b,t=>{a.isValidElement(t)&&t.props&&e.push({value:t.props.value,label:t.props.children||t.props.label||String(t.props.value)})}),e}return[]},[l,b]),D=(0,a.useMemo)(()=>E.find(e=>String(e.value)===String(s)),[E,s]);(0,a.useEffect)(()=>{let e=e=>{T.current&&!T.current.contains(e.target)&&w(!1)};return C&&(document.addEventListener(`mousedown`,e),document.addEventListener(`touchstart`,e)),()=>{document.removeEventListener(`mousedown`,e),document.removeEventListener(`touchstart`,e)}},[C]);let O=e=>{d||(w(!1),c&&c({target:{name:n,value:e}}))},k=y===`sm`;return(0,o.jsxs)(`div`,{ref:T,className:`relative flex flex-col gap-1.5 ${_}`,children:[e&&(0,o.jsx)(`label`,{htmlFor:t||n,className:`text-xs font-semibold text-slate-700 dark:text-slate-300 select-none flex items-center justify-between`,children:(0,o.jsxs)(`span`,{children:[e,` `,f&&(0,o.jsx)(`span`,{className:`text-rose-500`,children:`*`})]})}),(0,o.jsxs)(`div`,{className:`relative w-full`,children:[(0,o.jsxs)(`button`,{ref:S,type:`button`,id:t||n,disabled:d,onClick:()=>!d&&w(e=>!e),className:`
+            neu-select-trigger w-full flex items-center justify-between gap-2 text-left font-medium
+            rounded-xl border transition-all duration-150 outline-none cursor-pointer select-none
+            ${k?`h-8 px-2.5 text-xs`:`h-[42px] px-3.5 text-xs sm:text-sm`}
+            bg-white dark:bg-slate-800/90 text-slate-800 dark:text-slate-100
+            border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600
+            ${C?`border-indigo-500 dark:border-indigo-400 ring-2 ring-indigo-500/20 shadow-sm`:`shadow-xs`}
+            ${p?`border-rose-500! ring-rose-500/20!`:``}
+            ${d?`opacity-50 bg-slate-100 dark:bg-slate-800/50 cursor-not-allowed`:``}
+            ${g}
+          `,...x,children:[(0,o.jsx)(`span`,{className:`truncate`,children:D?D.label:u||`Select...`}),(0,o.jsx)(i,{size:k?13:15,className:`text-slate-400 dark:text-slate-500 shrink-0 transition-transform duration-200 ${C?`rotate-180 text-indigo-500 dark:text-indigo-400`:``}`})]}),C&&(0,o.jsx)(`div`,{className:`
+              neu-select-menu absolute left-0 right-0 z-[100] min-w-full max-h-60 overflow-y-auto no-scrollbar
+              bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-750
+              rounded-xl shadow-2xl shadow-slate-900/20 dark:shadow-black/60 py-1
+              backdrop-blur-md animate-in fade-in zoom-in-95 duration-100
+              [scrollbar-width:none] [-ms-overflow-style:none]
+              ${h===`top`?`bottom-full mb-1.5`:`top-full mt-1.5`}
+              ${v}
+            `,children:E.length===0?(0,o.jsx)(`div`,{className:`px-3 py-2 text-xs text-slate-400 dark:text-slate-500 italic text-center`,children:`No options available`}):E.map(e=>{let t=String(e.value)===String(s);return(0,o.jsxs)(`button`,{type:`button`,onClick:()=>O(e.value),className:`
+                      w-full px-3 py-2 text-xs text-left flex items-center justify-between gap-2 font-medium cursor-pointer transition-colors
+                      ${t?`bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-bold`:`text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80`}
+                    `,children:[(0,o.jsx)(`span`,{className:`whitespace-nowrap`,children:e.label}),t&&(0,o.jsx)(r,{size:13,strokeWidth:2.5,className:`text-teal-600 dark:text-teal-400 shrink-0`})]},String(e.value))})})]}),m&&(0,o.jsx)(`span`,{className:`text-[11px] ${p?`text-rose-500 font-medium`:`text-slate-400`}`,children:m})]})});s.displayName=`SelectInput`;export{s as t};

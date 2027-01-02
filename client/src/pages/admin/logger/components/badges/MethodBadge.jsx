@@ -1,18 +1,18 @@
 import React from 'react';
 
 const COLORS = {
-    GET: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-    POST: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30',
-    PUT: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-    DELETE: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-    PATCH: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30',
+    GET: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+    POST: 'text-sky-700 dark:text-sky-400 bg-sky-500/10 border-sky-500/20',
+    PUT: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+    DELETE: 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/20',
+    PATCH: 'text-slate-700 dark:text-slate-300 bg-slate-500/10 border-slate-500/20',
 };
 
 const MethodBadge = ({ method }) => {
     const m = (method || 'GET').toUpperCase();
-    const colorClass = COLORS[m] || 'bg-gray-500/10 text-gray-600 dark:text-gray-400 border-gray-500/30';
+    const colorClass = COLORS[m] || 'text-slate-600 dark:text-slate-400 bg-slate-500/10 border-slate-500/20';
     return (
-        <span className={`px-2 py-0.5 text-xs font-bold font-mono rounded border ${colorClass}`}>
+        <span className={`inline-flex items-center justify-center min-w-[44px] px-1.5 py-0.5 text-[10px] font-semibold font-mono rounded border shrink-0 ${colorClass}`}>
             {m}
         </span>
     );

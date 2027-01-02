@@ -1,0 +1,1 @@
+var e=e=>`₹ `+Math.abs(Number(e)||0).toLocaleString(`en-IN`,{minimumFractionDigits:2,maximumFractionDigits:2}),t=e=>!e||typeof e!=`string`?``:e.trim().split(/\s+/).map(e=>e.charAt(0).toUpperCase()+e.slice(1).toLowerCase()).join(` `);export{e as n,t};
